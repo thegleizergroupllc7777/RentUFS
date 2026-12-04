@@ -38,6 +38,7 @@ const BroadcastTemplate = require('../models/BroadcastTemplate');
 const SmsSubscriber = require('../models/SmsSubscriber');
 const EmailSuppression = require('../models/EmailSuppression');
 const SystemState = require('../models/SystemState');
+const CampaignClick = require('../models/CampaignClick');
 const { isSuperAdmin } = require('../utils/superAdmin');
 const { startRentalCoverage, stopRentalCoverage } = require('../utils/teqmobility');
 const { extensionDailyRate } = require('../utils/extensionPricing');
@@ -725,7 +726,7 @@ router.get('/campaign-referrals', adminAuth, async (req, res) => {
       const landed = u.campaignReferral.landedAt || u.createdAt || null;
       const isHost = u.userType === 'host' || u.userType === 'both';
       if (!tally[ref]) {
-        tally[ref] = { ref, signups: 0, hosts: 0, firstAt: landed, lastAt: landed };
+        tally[ref] = { ref, clicks: 0, signups: 0, hosts: 0, firstAt: landed, lastAt: landed };
       }
       const t = tally[ref];
       t.signups += 1;
@@ -736,11 +737,26 @@ router.get('/campaign-referrals', adminAuth, async (req, res) => {
       }
     }
 
+    // Merge in anonymous click counts (reach). A campaign may have clicks but no
+    // signups yet — those still show so the owner sees reach before anyone
+    // converts. First/last fall back to click dates when there are no signups.
+    const clickDocs = await CampaignClick.find({}).lean();
+    for (const c of clickDocs) {
+      if (!c.ref) continue;
+      if (!tally[c.ref]) {
+        tally[c.ref] = { ref: c.ref, clicks: 0, signups: 0, hosts: 0, firstAt: c.firstClickAt || null, lastAt: c.lastClickAt || null };
+      }
+      tally[c.ref].clicks = c.clicks || 0;
+      if (!tally[c.ref].firstAt && c.firstClickAt) tally[c.ref].firstAt = c.firstClickAt;
+      if (!tally[c.ref].lastAt && c.lastClickAt) tally[c.ref].lastAt = c.lastClickAt;
+    }
+
     const rows = Object.values(tally)
       .map((r) => ({ ...r, label: CAMPAIGN_LABELS[r.ref] || r.ref }))
-      .sort((a, b) => b.signups - a.signups);
+      .sort((a, b) => (b.signups - a.signups) || (b.clicks - a.clicks));
     res.json({
       totalCampaigns: rows.length,
+      totalClicks: rows.reduce((s, r) => s + (r.clicks || 0), 0),
       totalSignups: rows.reduce((s, r) => s + r.signups, 0),
       totalHosts: rows.reduce((s, r) => s + r.hosts, 0),
       rows

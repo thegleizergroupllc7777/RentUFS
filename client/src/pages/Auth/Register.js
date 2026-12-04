@@ -22,7 +22,15 @@ const Register = () => {
       const raw = searchParams.get('ref');
       if (!raw) return;
       const clean = raw.trim().toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 60);
-      if (clean) localStorage.setItem('rentufs_campaign_ref', clean);
+      if (!clean) return;
+      localStorage.setItem('rentufs_campaign_ref', clean);
+      // Count the click once per browser per campaign (so refreshes don't inflate
+      // it — gives roughly unique reach). Fire-and-forget; never blocks the page.
+      const clickFlag = `rentufs_campaign_clicked_${clean}`;
+      if (!localStorage.getItem(clickFlag)) {
+        localStorage.setItem(clickFlag, '1');
+        axios.post(`${API_URL}/api/track/campaign-click`, { ref: clean }).catch(() => {});
+      }
     } catch (e) { /* storage blocked — non-critical */ }
   }, [searchParams]);
   const [step, setStep] = useState(1); // 1 = user registration, 2 = vehicle details

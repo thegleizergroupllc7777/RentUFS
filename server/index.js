@@ -59,6 +59,7 @@ app.use('/api/charges', chargeRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/sms', smsRoutes);
 app.use('/api/verification', verificationRoutes);
+app.use('/api/track', require('./routes/track'));
 app.use('/api/claims', require('./routes/claims'));
 app.use('/api/webhooks', require('./routes/webhooks'));
 
