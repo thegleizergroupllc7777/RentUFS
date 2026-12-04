@@ -204,30 +204,31 @@ const AdminCommissions = () => {
             <h3 style={{ color: '#374151', margin: 0 }}>
               📣 Campaign &amp; Influencer Referrals{' '}
               {campaigns && campaigns.totalCampaigns > 0 && (
-                <span style={{ color: '#10b981' }}>({campaigns.totalCampaigns} campaign{campaigns.totalCampaigns === 1 ? '' : 's'} · {campaigns.totalSignups} signup{campaigns.totalSignups === 1 ? '' : 's'})</span>
+                <span style={{ color: '#10b981' }}>({campaigns.totalCampaigns} campaign{campaigns.totalCampaigns === 1 ? '' : 's'} · {(campaigns.totalClicks || 0).toLocaleString()} click{campaigns.totalClicks === 1 ? '' : 's'} · {campaigns.totalSignups} signup{campaigns.totalSignups === 1 ? '' : 's'})</span>
               )}
             </h3>
             <button className="admin-btn" onClick={loadCampaigns}>Refresh</button>
           </div>
           <p style={{ color: '#6b7280', fontSize: '0.85rem', margin: '0 0 0.75rem' }}>
-            New users who signed up through a campaign link (e.g. an influencer video). Shows how many signed up and how many became active hosts — so you can measure what each campaign delivered.
+            New users who signed up through a campaign link (e.g. an influencer video). Shows total clicks (reach across all platforms), how many signed up, and how many became active hosts — so you can measure what each campaign delivered.
           </p>
           <div className="admin-table-wrap" style={{ maxHeight: '340px', overflowY: 'auto' }}>
             <table className="admin-table">
               <thead>
                 <tr>
-                  {['Campaign', 'Signups', 'Became hosts', 'First', 'Last'].map((h) => (
+                  {['Campaign', 'Clicks', 'Signups', 'Became hosts', 'First', 'Last'].map((h) => (
                     <th key={h} style={{ position: 'sticky', top: 0, background: '#f9fafb', zIndex: 1 }}>{h}</th>
                   ))}
                 </tr>
               </thead>
               <tbody>
                 {(!campaigns || campaigns.rows.length === 0) && (
-                  <tr><td colSpan="5"><div className="admin-empty">No campaign signups yet. Hand out a link like <code>app.rentufs.com/register?type=host&amp;ref=yourcampaign</code> to start tracking.</div></td></tr>
+                  <tr><td colSpan="6"><div className="admin-empty">No campaign activity yet. Hand out a link like <code>app.rentufs.com/register?type=host&amp;ref=yourcampaign</code> to start tracking.</div></td></tr>
                 )}
                 {campaigns && campaigns.rows.map((r) => (
                   <tr key={r.ref}>
                     <td><strong>{r.label || r.ref}</strong></td>
+                    <td><strong style={{ color: '#2563eb' }}>{(r.clicks || 0).toLocaleString()}</strong></td>
                     <td><strong>{r.signups}</strong></td>
                     <td><strong style={{ color: '#059669' }}>{r.hosts}</strong></td>
                     <td>{r.firstAt ? new Date(r.firstAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '—'}</td>
@@ -237,6 +238,7 @@ const AdminCommissions = () => {
                 {campaigns && campaigns.rows.length > 0 && (
                   <tr style={{ background: '#f8fafc', fontWeight: 700 }}>
                     <td>Total</td>
+                    <td><strong style={{ color: '#2563eb' }}>{(campaigns.totalClicks || 0).toLocaleString()}</strong></td>
                     <td><strong>{campaigns.totalSignups}</strong></td>
                     <td><strong style={{ color: '#059669' }}>{campaigns.totalHosts}</strong></td>
                     <td colSpan="2"></td>
