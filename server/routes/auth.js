@@ -127,7 +127,7 @@ router.post('/verify-otp', async (req, res) => {
 // Register
 router.post('/register', async (req, res) => {
   try {
-    const { email, password, firstName, lastName, phone, dateOfBirth, userType, driverLicense, profileImage, hostInfo, address, smsConsent } = req.body;
+    const { email, password, firstName, lastName, phone, dateOfBirth, userType, driverLicense, profileImage, hostInfo, address, smsConsent, campaignRef } = req.body;
 
     // Verify that email was confirmed via OTP
     const verifiedOtp = await Otp.findOne({
@@ -299,6 +299,17 @@ router.post('/register', async (req, res) => {
       userData.driverLicense = dl;
     }
 
+    // Campaign/influencer referral attribution (optional, fully defensive).
+    // Only a clean short tag is stored; anything unexpected is simply ignored so
+    // registration is NEVER affected. Touches nothing in bookings/insurance/
+    // payments/tolls — purely records where a new signup came from.
+    const cleanRef = typeof campaignRef === 'string'
+      ? campaignRef.trim().toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 60)
+      : '';
+    if (cleanRef) {
+      userData.campaignReferral = { ref: cleanRef, landedAt: new Date() };
+    }
+
     const user = new User(userData);
 
     await user.save();
@@ -403,7 +414,7 @@ router.post('/google', async (req, res) => {
       return res.status(500).json({ message: 'Google Sign-In is not configured on the server' });
     }
 
-    const { credential, userType } = req.body;
+    const { credential, userType, campaignRef } = req.body;
     if (!credential) {
       return res.status(400).json({ message: 'Missing Google credential' });
     }
@@ -459,13 +470,20 @@ router.post('/google', async (req, res) => {
         return res.json({ needsUserType: true });
       }
 
+      // Campaign/influencer referral attribution (optional, fully defensive) —
+      // same handling as the email signup path. Only a clean short tag is stored.
+      const cleanGoogleRef = typeof campaignRef === 'string'
+        ? campaignRef.trim().toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 60)
+        : '';
+
       user = new User({
         email,
         firstName: firstName || email.split('@')[0],
         lastName: lastName || '',
         googleId,
         userType,
-        profileImage: googleProfileImage || ''
+        profileImage: googleProfileImage || '',
+        ...(cleanGoogleRef ? { campaignReferral: { ref: cleanGoogleRef, landedAt: new Date() } } : {})
       });
       await user.save();
 

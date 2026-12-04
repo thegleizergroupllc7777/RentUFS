@@ -694,6 +694,63 @@ router.get('/gps-leaders-interest', adminAuth, async (req, res) => {
   }
 });
 
+// ── Campaign / influencer referrals (OWNER-ONLY) ────────────────────────────
+// Read-only. Groups new signups by the campaign tag they arrived with (e.g.
+// ?ref=alexprofits from an influencer video), so the owner can measure how many
+// signups — and how many actual hosts — each campaign produced. Nothing here
+// touches bookings, insurance, tolls, Stripe, payouts, or the salesperson
+// commission data; it only reads the campaignReferral label set at signup.
+// Friendly display names for campaign tags. Add a new influencer/campaign here
+// to show a clean name in the box; any tag NOT listed simply falls back to
+// showing its raw tag, so tracking never breaks if a name is missing.
+const CAMPAIGN_LABELS = {
+  alexprofits: 'Alex Profits'
+};
+
+router.get('/campaign-referrals', adminAuth, async (req, res) => {
+  try {
+    if (!isSuperAdmin(req.user)) {
+      return res.status(403).json({ message: 'Owner access required.' });
+    }
+    const users = await User.find({ 'campaignReferral.ref': { $nin: [null, ''] } })
+      .select('userType campaignReferral createdAt')
+      .lean();
+
+    // Aggregate by campaign tag: total signups, how many became hosts, and the
+    // first/last signup dates for that campaign.
+    const tally = {};
+    for (const u of users) {
+      const ref = u.campaignReferral?.ref;
+      if (!ref) continue;
+      const landed = u.campaignReferral.landedAt || u.createdAt || null;
+      const isHost = u.userType === 'host' || u.userType === 'both';
+      if (!tally[ref]) {
+        tally[ref] = { ref, signups: 0, hosts: 0, firstAt: landed, lastAt: landed };
+      }
+      const t = tally[ref];
+      t.signups += 1;
+      if (isHost) t.hosts += 1;
+      if (landed) {
+        if (!t.firstAt || new Date(landed) < new Date(t.firstAt)) t.firstAt = landed;
+        if (!t.lastAt || new Date(landed) > new Date(t.lastAt)) t.lastAt = landed;
+      }
+    }
+
+    const rows = Object.values(tally)
+      .map((r) => ({ ...r, label: CAMPAIGN_LABELS[r.ref] || r.ref }))
+      .sort((a, b) => b.signups - a.signups);
+    res.json({
+      totalCampaigns: rows.length,
+      totalSignups: rows.reduce((s, r) => s + r.signups, 0),
+      totalHosts: rows.reduce((s, r) => s + r.hosts, 0),
+      rows
+    });
+  } catch (error) {
+    console.error('Campaign referrals read error:', error.message);
+    res.status(500).json({ message: 'Failed to load campaign referrals', error: error.message });
+  }
+});
+
 // ── Live late-returns list (OWNER-ONLY) ─────────────────────────────────────
 // Every currently-overdue active rental across the platform, for the owner's
 // Late Returns command center. Read-only. Uses the same lateness math as the

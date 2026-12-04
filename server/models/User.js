@@ -322,6 +322,16 @@ const userSchema = new mongoose.Schema({
       clickCount: { type: Number, default: 0 }
     }
   },
+  // Campaign / influencer referral attribution. Set ONCE at signup when a new
+  // user arrives via a tagged link (e.g. ?ref=alexprofits from an influencer
+  // video). Purely a marketing label so the owner can measure how many signups
+  // a campaign produced. Optional and defaults to null — touches NOTHING in
+  // bookings, insurance, tolls, Stripe, payouts, or the salesperson `referredBy`
+  // field. It only records where a brand-new signup came from.
+  campaignReferral: {
+    ref: { type: String, default: null, trim: true, maxlength: 60 },
+    landedAt: { type: Date, default: null }
+  },
   // Tracks the automatic "host integration intro" email sequence. Purely a
   // bookkeeping record so each host gets each intro email at most once, and so
   // the TollSpot intro can fire a few days after the GPS one. Touches nothing in

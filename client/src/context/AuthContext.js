@@ -84,8 +84,25 @@ export const AuthProvider = ({ children }) => {
     return response.data;
   };
 
+  // Reads a campaign/influencer referral tag saved in the browser when the user
+  // first landed from a tagged link (e.g. ?ref=alexprofits). Defensive: if
+  // storage is blocked or empty it just returns undefined and signup proceeds
+  // normally. Affects nothing beyond marketing attribution.
+  const readCampaignRef = () => {
+    try { return localStorage.getItem('rentufs_campaign_ref') || undefined; }
+    catch (e) { return undefined; }
+  };
+  const clearCampaignRef = () => {
+    try { localStorage.removeItem('rentufs_campaign_ref'); } catch (e) { /* non-critical */ }
+  };
+
   const register = async (userData) => {
-    const response = await axios.post(`${API_URL}/api/auth/register`, userData);
+    const campaignRef = readCampaignRef();
+    const response = await axios.post(`${API_URL}/api/auth/register`, {
+      ...userData,
+      ...(campaignRef ? { campaignRef } : {})
+    });
+    clearCampaignRef();
     const { token, user } = response.data;
 
     localStorage.setItem('token', token);
@@ -103,11 +120,21 @@ export const AuthProvider = ({ children }) => {
   // yet, the server responds with { needsUserType: true } so the caller can
   // prompt for driver/host/both and call this again with userType supplied.
   const googleLogin = async (credential, userType) => {
-    const response = await axios.post(`${API_URL}/api/auth/google`, { credential, userType });
+    const campaignRef = readCampaignRef();
+    const response = await axios.post(`${API_URL}/api/auth/google`, {
+      credential,
+      userType,
+      ...(campaignRef ? { campaignRef } : {})
+    });
 
     if (response.data.needsUserType) {
       return { needsUserType: true };
     }
+
+    // New account created successfully — clear the saved tag so it can't attach
+    // to a different person later on the same browser. (Harmless for returning
+    // users; the server only applies it when creating a brand-new account.)
+    clearCampaignRef();
 
     const { token, user, deactivated } = response.data;
 
