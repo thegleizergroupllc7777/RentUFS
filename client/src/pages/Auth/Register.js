@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useEffect } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { GoogleLogin } from '@react-oauth/google';
 import { useAuth } from '../../context/AuthContext';
@@ -12,6 +12,19 @@ import './Auth.css';
 const Register = () => {
   const [searchParams] = useSearchParams();
   const initialType = searchParams.get('type') === 'host' ? 'host' : 'driver';
+
+  // Capture a campaign/influencer referral tag from the link (e.g.
+  // ?ref=alexprofits) the moment a visitor lands, and remember it in the browser
+  // so it still attaches if they browse the site and sign up later. Purely
+  // marketing attribution — it affects nothing in bookings/insurance/payments.
+  useEffect(() => {
+    try {
+      const raw = searchParams.get('ref');
+      if (!raw) return;
+      const clean = raw.trim().toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 60);
+      if (clean) localStorage.setItem('rentufs_campaign_ref', clean);
+    } catch (e) { /* storage blocked — non-critical */ }
+  }, [searchParams]);
   const [step, setStep] = useState(1); // 1 = user registration, 2 = vehicle details
   const [formData, setFormData] = useState({
     email: '',

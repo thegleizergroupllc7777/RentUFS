@@ -48,6 +48,10 @@ const AdminCommissions = () => {
   // GPS Leaders host-interest tally (owner only). Read-only partner metric.
   const [gps, setGps] = useState(null);
 
+  // Campaign / influencer referral tally (owner only). Read-only marketing
+  // metric: new signups grouped by the campaign link they arrived through.
+  const [campaigns, setCampaigns] = useState(null);
+
   const load = useCallback(async () => {
     if (!month) return;
     setLoading(true);
@@ -69,6 +73,13 @@ const AdminCommissions = () => {
     } catch (err) { /* non-blocking partner metric */ }
   }, []);
 
+  const loadCampaigns = useCallback(async () => {
+    try {
+      const { data } = await axios.get('/api/admin/campaign-referrals');
+      setCampaigns(data);
+    } catch (err) { /* non-blocking marketing metric */ }
+  }, []);
+
   useEffect(() => {
     if (me) load();
   }, [load, me]);
@@ -76,6 +87,10 @@ const AdminCommissions = () => {
   useEffect(() => {
     if (me?.isSuperAdmin) loadGps();
   }, [loadGps, me]);
+
+  useEffect(() => {
+    if (me?.isSuperAdmin) loadCampaigns();
+  }, [loadCampaigns, me]);
 
   const downloadCsv = () => {
     if (!data) return;
@@ -172,6 +187,61 @@ const AdminCommissions = () => {
                     <td>{r.lastClickedAt ? new Date(r.lastClickedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '—'}</td>
                   </tr>
                 ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {/* Campaign & Influencer Referrals (owner only). Read-only marketing
+          metric: new users who signed up through a campaign link (e.g. an
+          influencer video using ?ref=alexprofits). Shows signups and how many
+          became hosts, so the owner can measure what each campaign delivered.
+          Separate from commissions; touches no bookings/insurance/payments. */}
+      {isOwner && (
+        <div style={{ margin: '0 0 1.75rem' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem', margin: '0 0 0.4rem' }}>
+            <h3 style={{ color: '#374151', margin: 0 }}>
+              📣 Campaign &amp; Influencer Referrals{' '}
+              {campaigns && campaigns.totalCampaigns > 0 && (
+                <span style={{ color: '#10b981' }}>({campaigns.totalCampaigns} campaign{campaigns.totalCampaigns === 1 ? '' : 's'} · {campaigns.totalSignups} signup{campaigns.totalSignups === 1 ? '' : 's'})</span>
+              )}
+            </h3>
+            <button className="admin-btn" onClick={loadCampaigns}>Refresh</button>
+          </div>
+          <p style={{ color: '#6b7280', fontSize: '0.85rem', margin: '0 0 0.75rem' }}>
+            New users who signed up through a campaign link (e.g. an influencer video). Shows how many signed up and how many became active hosts — so you can measure what each campaign delivered.
+          </p>
+          <div className="admin-table-wrap" style={{ maxHeight: '340px', overflowY: 'auto' }}>
+            <table className="admin-table">
+              <thead>
+                <tr>
+                  {['Campaign', 'Signups', 'Became hosts', 'First', 'Last'].map((h) => (
+                    <th key={h} style={{ position: 'sticky', top: 0, background: '#f9fafb', zIndex: 1 }}>{h}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {(!campaigns || campaigns.rows.length === 0) && (
+                  <tr><td colSpan="5"><div className="admin-empty">No campaign signups yet. Hand out a link like <code>app.rentufs.com/register?type=host&amp;ref=yourcampaign</code> to start tracking.</div></td></tr>
+                )}
+                {campaigns && campaigns.rows.map((r) => (
+                  <tr key={r.ref}>
+                    <td><strong>{r.label || r.ref}</strong></td>
+                    <td><strong>{r.signups}</strong></td>
+                    <td><strong style={{ color: '#059669' }}>{r.hosts}</strong></td>
+                    <td>{r.firstAt ? new Date(r.firstAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '—'}</td>
+                    <td>{r.lastAt ? new Date(r.lastAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '—'}</td>
+                  </tr>
+                ))}
+                {campaigns && campaigns.rows.length > 0 && (
+                  <tr style={{ background: '#f8fafc', fontWeight: 700 }}>
+                    <td>Total</td>
+                    <td><strong>{campaigns.totalSignups}</strong></td>
+                    <td><strong style={{ color: '#059669' }}>{campaigns.totalHosts}</strong></td>
+                    <td colSpan="2"></td>
+                  </tr>
+                )}
               </tbody>
             </table>
           </div>
