@@ -80,19 +80,6 @@ const AdminCommissions = () => {
     } catch (err) { /* non-blocking marketing metric */ }
   }, []);
 
-  // Reset ONE campaign's click count (owner only). Confirmation gate so it can't
-  // be pressed by accident. Clears only the click counter — never user accounts.
-  const resetCampaign = useCallback(async (ref, label) => {
-    const ok = window.confirm(
-      `Reset tracking data for "${label}"?\n\nThis clears the click count back to zero and cannot be undone. It does NOT delete any real user accounts or signups.`
-    );
-    if (!ok) return;
-    try {
-      await axios.post(`/api/admin/campaign-referrals/${encodeURIComponent(ref)}/reset`);
-      loadCampaigns();
-    } catch (err) { /* non-blocking */ }
-  }, [loadCampaigns]);
-
   useEffect(() => {
     if (me) load();
   }, [load, me]);
@@ -240,14 +227,7 @@ const AdminCommissions = () => {
                 )}
                 {campaigns && campaigns.rows.map((r) => (
                   <tr key={r.ref}>
-                    <td>
-                      <strong>{r.label || r.ref}</strong>
-                      <button
-                        onClick={() => resetCampaign(r.ref, r.label || r.ref)}
-                        title="Reset this campaign's click count"
-                        style={{ marginLeft: 8, fontSize: '0.7rem', color: '#9ca3af', background: 'transparent', border: '1px solid #e5e7eb', borderRadius: 6, padding: '2px 8px', cursor: 'pointer' }}
-                      >↺ Reset</button>
-                    </td>
+                    <td><strong>{r.label || r.ref}</strong></td>
                     <td><strong style={{ color: '#2563eb' }}>{(r.clicks || 0).toLocaleString()}</strong></td>
                     <td><strong>{r.signups}</strong></td>
                     <td><strong style={{ color: '#059669' }}>{r.hosts}</strong></td>

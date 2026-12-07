@@ -751,6 +751,16 @@ router.get('/campaign-referrals', adminAuth, async (req, res) => {
       if (!tally[c.ref].lastAt && c.lastClickAt) tally[c.ref].lastAt = c.lastClickAt;
     }
 
+    // Always show named campaigns (ones in CAMPAIGN_LABELS) even with zero
+    // activity, so a set-up campaign like "Alex Profits" stays visible as a
+    // placeholder (0 clicks · 0 signups) and fills in as traffic arrives —
+    // rather than vanishing when empty.
+    for (const ref of Object.keys(CAMPAIGN_LABELS)) {
+      if (!tally[ref]) {
+        tally[ref] = { ref, clicks: 0, signups: 0, hosts: 0, firstAt: null, lastAt: null };
+      }
+    }
+
     const rows = Object.values(tally)
       .map((r) => ({ ...r, label: CAMPAIGN_LABELS[r.ref] || r.ref }))
       .sort((a, b) => (b.signups - a.signups) || (b.clicks - a.clicks));
@@ -764,32 +774,6 @@ router.get('/campaign-referrals', adminAuth, async (req, res) => {
   } catch (error) {
     console.error('Campaign referrals read error:', error.message);
     res.status(500).json({ message: 'Failed to load campaign referrals', error: error.message });
-  }
-});
-
-// ── Reset a campaign's CLICK tracking (OWNER-ONLY) ──────────────────────────
-// Clears ONLY the click counter for one campaign tag (used to wipe test clicks
-// before a real launch). It deletes that single CampaignClick document and
-// NOTHING else — it does not touch bookings, insurance, tolls, Stripe, payouts,
-// or any user account. Real signups are counted from user accounts and are NOT
-// deleted by this, so no genuine attribution is ever lost.
-router.post('/campaign-referrals/:ref/reset', adminAuth, async (req, res) => {
-  try {
-    if (!isSuperAdmin(req.user)) {
-      return res.status(403).json({ message: 'Owner access required.' });
-    }
-    const raw = req.params.ref;
-    const ref = typeof raw === 'string'
-      ? raw.trim().toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 60)
-      : '';
-    if (!ref) return res.status(400).json({ message: 'Invalid campaign tag.' });
-
-    await CampaignClick.deleteOne({ ref });
-    console.log(`🔄 Campaign click tracking reset by ${req.user.email} for ref=${ref}`);
-    res.json({ success: true, ref });
-  } catch (error) {
-    console.error('Campaign reset error:', error.message);
-    res.status(500).json({ message: 'Failed to reset campaign', error: error.message });
   }
 });
 
