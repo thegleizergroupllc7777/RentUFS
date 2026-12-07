@@ -751,6 +751,16 @@ router.get('/campaign-referrals', adminAuth, async (req, res) => {
       if (!tally[c.ref].lastAt && c.lastClickAt) tally[c.ref].lastAt = c.lastClickAt;
     }
 
+    // Always show named campaigns (ones in CAMPAIGN_LABELS) even with zero
+    // activity, so a set-up campaign like "Alex Profits" stays visible as a
+    // placeholder (0 clicks · 0 signups) and fills in as traffic arrives —
+    // rather than vanishing when empty.
+    for (const ref of Object.keys(CAMPAIGN_LABELS)) {
+      if (!tally[ref]) {
+        tally[ref] = { ref, clicks: 0, signups: 0, hosts: 0, firstAt: null, lastAt: null };
+      }
+    }
+
     const rows = Object.values(tally)
       .map((r) => ({ ...r, label: CAMPAIGN_LABELS[r.ref] || r.ref }))
       .sort((a, b) => (b.signups - a.signups) || (b.clicks - a.clicks));
