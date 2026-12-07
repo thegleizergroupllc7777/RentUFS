@@ -767,32 +767,6 @@ router.get('/campaign-referrals', adminAuth, async (req, res) => {
   }
 });
 
-// ── Reset a campaign's CLICK tracking (OWNER-ONLY) ──────────────────────────
-// Clears ONLY the click counter for one campaign tag (used to wipe test clicks
-// before a real launch). It deletes that single CampaignClick document and
-// NOTHING else — it does not touch bookings, insurance, tolls, Stripe, payouts,
-// or any user account. Real signups are counted from user accounts and are NOT
-// deleted by this, so no genuine attribution is ever lost.
-router.post('/campaign-referrals/:ref/reset', adminAuth, async (req, res) => {
-  try {
-    if (!isSuperAdmin(req.user)) {
-      return res.status(403).json({ message: 'Owner access required.' });
-    }
-    const raw = req.params.ref;
-    const ref = typeof raw === 'string'
-      ? raw.trim().toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 60)
-      : '';
-    if (!ref) return res.status(400).json({ message: 'Invalid campaign tag.' });
-
-    await CampaignClick.deleteOne({ ref });
-    console.log(`🔄 Campaign click tracking reset by ${req.user.email} for ref=${ref}`);
-    res.json({ success: true, ref });
-  } catch (error) {
-    console.error('Campaign reset error:', error.message);
-    res.status(500).json({ message: 'Failed to reset campaign', error: error.message });
-  }
-});
-
 // ── Live late-returns list (OWNER-ONLY) ─────────────────────────────────────
 // Every currently-overdue active rental across the platform, for the owner's
 // Late Returns command center. Read-only. Uses the same lateness math as the
