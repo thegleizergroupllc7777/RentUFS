@@ -438,11 +438,43 @@ const AdminInsurance = () => {
               color: teq.net < 0 ? '#f87171' : '#10b981', borderRadius: 10, padding: '10px 16px', fontSize: '0.85rem', fontWeight: 700, maxWidth: 460
             }}>
               {teq.net < 0
-                ? <>🚩 Short <strong style={{ color: '#fff' }}>{Math.abs(teq.net)} days</strong>
-                    {teq.counts.short === 1
-                      ? <> — all from <strong style={{ color: '#fff' }}>{teq.recon.find((r) => r.status === 'short')?.driver}</strong>.</>
-                      : <> across {teq.counts.short} {teq.counts.short === 1 ? 'trip' : 'trips'} (the red rows).</>}
-                  </>
+                ? (() => {
+                    // Build the real breakdown of the shortfall by driver:
+                    //  • matched rows that came up short (your record under the bill)
+                    //  • "extra" rows on the bill that never matched your tab (overstays /
+                    //    name mismatches — e.g. a renter who stopped paying but kept the car)
+                    const contributors = [
+                      ...teq.recon.filter((r) => r.status === 'short')
+                        .map((r) => ({ driver: r.driver, days: Math.abs(r.diff), kind: 'matched' })),
+                      ...teq.extra.map((x) => ({ driver: x.driver, days: x.days, kind: 'extra' })),
+                    ].sort((a, b) => b.days - a.days);
+                    const aheadTotal = teq.recon
+                      .filter((r) => r.status === 'ahead')
+                      .reduce((s, r) => s + Math.abs(r.diff), 0);
+                    return (
+                      <div style={{ textAlign: 'left' }}>
+                        <div style={{ marginBottom: 6 }}>
+                          🚩 Short <strong style={{ color: '#fff' }}>{Math.abs(teq.net)} day{Math.abs(teq.net) === 1 ? '' : 's'}</strong>
+                          {contributors.length > 0 ? ' — who it’s from:' : '.'}
+                        </div>
+                        {contributors.map((c) => (
+                          <div key={c.driver + c.kind} style={{ fontWeight: 600, marginBottom: 2 }}>
+                            • <strong style={{ color: '#fff' }}>{c.driver}</strong> — {c.days} day{c.days === 1 ? '' : 's'}{' '}
+                            <span style={{ color: '#d0a0a0', fontWeight: 500 }}>
+                              {c.kind === 'extra'
+                                ? '(on the bill, not matched in your tab — overstay or name mismatch)'
+                                : '(matched trip, your record is under — may reconcile if the trip is still open)'}
+                            </span>
+                          </div>
+                        ))}
+                        {aheadTotal > 0 && (
+                          <div style={{ color: '#9aa1ac', fontWeight: 500, marginTop: 4 }}>
+                            (offset by {aheadTotal} day{aheadTotal === 1 ? '' : 's'} you were ahead on other trips)
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })()
                 : teq.net > 0
                   ? <>✅ You collected <strong style={{ color: '#fff' }}>{teq.net} more days</strong> than the bill — fully covered.</>
                   : <>✅ Exact match — you and TeqMobility agree on every day.</>}
