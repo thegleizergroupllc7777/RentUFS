@@ -39,6 +39,7 @@ const SmsSubscriber = require('../models/SmsSubscriber');
 const EmailSuppression = require('../models/EmailSuppression');
 const SystemState = require('../models/SystemState');
 const CampaignClick = require('../models/CampaignClick');
+const InsuranceBillTally = require('../models/InsuranceBillTally');
 const { isSuperAdmin } = require('../utils/superAdmin');
 const { startRentalCoverage, stopRentalCoverage } = require('../utils/teqmobility');
 const { extensionDailyRate } = require('../utils/extensionPricing');
@@ -774,6 +775,88 @@ router.get('/campaign-referrals', adminAuth, async (req, res) => {
   } catch (error) {
     console.error('Campaign referrals read error:', error.message);
     res.status(500).json({ message: 'Failed to load campaign referrals', error: error.message });
+  }
+});
+
+// ── Insurance bill running tally (OWNER-ONLY) ───────────────────────────────
+// A permanent, cross-device record of the TeqMobility weekly bills the owner logs
+// from the reconciliation, grouped by month. Pure record-keeping in its own
+// collection — it reads/writes ONLY InsuranceBillTally and touches nothing in
+// bookings, insurance carriers, Stripe, tolls, or payouts.
+
+// List a month's logged bills + computed month-to-date totals and overstay losses.
+router.get('/insurance-tally', adminAuth, async (req, res) => {
+  try {
+    if (!isSuperAdmin(req.user)) return res.status(403).json({ message: 'Owner access required.' });
+    const month = String(req.query.month || '').trim();
+    if (!/^\d{4}-\d{2}$/.test(month)) return res.status(400).json({ message: 'Invalid month.' });
+
+    const entries = await InsuranceBillTally.find({ month }).sort({ createdAt: 1 }).lean();
+
+    const totals = entries.reduce((a, e) => {
+      a.teqDays += e.teqDays || 0;
+      a.yourDays += e.yourDays || 0;
+      return a;
+    }, { teqDays: 0, yourDays: 0 });
+    totals.net = totals.yourDays - totals.teqDays;
+
+    // Cumulative overstay losses = "extra" shortfalls (on the bill, not matched in
+    // your tab) summed per driver across all this month's logged bills.
+    const lossMap = {};
+    entries.forEach((e) => (e.shortfalls || []).forEach((s) => {
+      if (s.kind === 'extra' && s.driver) lossMap[s.driver] = (lossMap[s.driver] || 0) + (s.days || 0);
+    }));
+    const losses = Object.entries(lossMap).map(([driver, days]) => ({ driver, days })).sort((a, b) => b.days - a.days);
+    const lossDays = losses.reduce((s, l) => s + l.days, 0);
+
+    res.json({ month, entries, totals, losses, lossDays });
+  } catch (error) {
+    console.error('Insurance tally read error:', error.message);
+    res.status(500).json({ message: 'Failed to load insurance tally', error: error.message });
+  }
+});
+
+// Add one weekly bill to the running tally.
+router.post('/insurance-tally', adminAuth, async (req, res) => {
+  try {
+    if (!isSuperAdmin(req.user)) return res.status(403).json({ message: 'Owner access required.' });
+    const { month, label, teqDays, yourDays, net, shortfalls } = req.body || {};
+    if (!/^\d{4}-\d{2}$/.test(String(month || ''))) return res.status(400).json({ message: 'Invalid month.' });
+
+    const cleanShortfalls = Array.isArray(shortfalls)
+      ? shortfalls.slice(0, 50).map((s) => ({
+          driver: String(s?.driver || '').slice(0, 120),
+          days: Number(s?.days) || 0,
+          kind: s?.kind === 'matched' ? 'matched' : 'extra'
+        }))
+      : [];
+
+    const entry = await InsuranceBillTally.create({
+      month: String(month),
+      label: String(label || '').slice(0, 80),
+      teqDays: Number(teqDays) || 0,
+      yourDays: Number(yourDays) || 0,
+      net: Number(net) || 0,
+      shortfalls: cleanShortfalls,
+      addedBy: req.user.email || ''
+    });
+    console.log(`🧾 Insurance tally entry added by ${req.user.email} for ${month} (${entry.label || 'bill'})`);
+    res.json({ success: true, id: entry._id });
+  } catch (error) {
+    console.error('Insurance tally add error:', error.message);
+    res.status(500).json({ message: 'Failed to add to tally', error: error.message });
+  }
+});
+
+// Remove one logged bill (owner mistake / re-do).
+router.delete('/insurance-tally/:id', adminAuth, async (req, res) => {
+  try {
+    if (!isSuperAdmin(req.user)) return res.status(403).json({ message: 'Owner access required.' });
+    await InsuranceBillTally.deleteOne({ _id: req.params.id });
+    res.json({ success: true });
+  } catch (error) {
+    console.error('Insurance tally delete error:', error.message);
+    res.status(500).json({ message: 'Failed to remove tally entry', error: error.message });
   }
 });
 

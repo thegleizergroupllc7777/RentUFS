@@ -203,6 +203,9 @@ const AdminInsurance = () => {
   const [teqFile, setTeqFile] = useState('');    // uploaded file name, for display
   const [teqError, setTeqError] = useState('');
   const fileRef = useRef(null);
+  // Running tally (permanent, owner-only) — the logged weekly bills for this month.
+  const [tally, setTally] = useState(null);
+  const [tallyBusy, setTallyBusy] = useState(false);
 
   const load = useCallback(async () => {
     if (!month) return;
@@ -281,6 +284,48 @@ const AdminInsurance = () => {
     setTeq(null);
     setTeqFile('');
     setTeqError('');
+  };
+
+  // ── Running tally (permanent, server-stored, owner-only) ──────────────────
+  const loadTally = useCallback(async () => {
+    if (!month) return;
+    try {
+      const { data } = await axios.get('/api/admin/insurance-tally', { params: { month } });
+      setTally(data);
+    } catch (e) { /* non-blocking */ }
+  }, [month]);
+
+  useEffect(() => {
+    if (me?.isSuperAdmin) loadTally();
+  }, [loadTally, me]);
+
+  // Log the currently-reconciled bill into the month's running tally.
+  const addToTally = async () => {
+    if (!teq) return;
+    const def = String(teqFile || '').replace(/\.csv$/i, '');
+    const label = window.prompt('Label this bill (e.g. "Nov 30 – Dec 6"):', def);
+    if (label === null) return; // cancelled
+    const shortfalls = [
+      ...teq.recon.filter((r) => r.status === 'short').map((r) => ({ driver: r.driver, days: Math.abs(r.diff), kind: 'matched' })),
+      ...teq.extra.map((x) => ({ driver: x.driver, days: x.days, kind: 'extra' })),
+    ];
+    setTallyBusy(true);
+    try {
+      await axios.post('/api/admin/insurance-tally', {
+        month, label: String(label).slice(0, 80),
+        teqDays: teq.teqTotal, yourDays: teq.yourTotal, net: teq.net, shortfalls,
+      });
+      await loadTally();
+    } catch (e) { /* non-blocking */ }
+    finally { setTallyBusy(false); }
+  };
+
+  const removeTallyEntry = async (id) => {
+    if (!window.confirm('Remove this bill from the running tally? This only affects the tally, nothing else.')) return;
+    try {
+      await axios.delete(`/api/admin/insurance-tally/${id}`);
+      await loadTally();
+    } catch (e) { /* non-blocking */ }
   };
 
   const downloadCsv = () => {
@@ -488,9 +533,72 @@ const AdminInsurance = () => {
             </div>
           )}
 
+          <div style={{ marginTop: 12 }}>
+            <button type="button" onClick={addToTally} disabled={tallyBusy}
+              style={{ background: '#10b981', color: '#042f1f', border: 'none', borderRadius: 8, padding: '9px 16px', fontWeight: 800, fontSize: '0.85rem', cursor: tallyBusy ? 'default' : 'pointer', opacity: tallyBusy ? 0.7 : 1 }}>
+              {tallyBusy ? 'Adding…' : '➕ Add this bill to the running tally'}
+            </button>
+          </div>
+
           <div style={{ marginTop: 8, fontSize: '0.75rem', color: '#4b5563' }}>
             Read-only comparison — your file is never uploaded or saved, and nothing here touches a booking, payment, coverage, or toll.
           </div>
+        </div>
+      )}
+
+      {/* Running tally — permanent, server-stored log of the weekly bills added
+          for this month, with month-to-date totals and overstay losses. Owner-only
+          record-keeping; touches nothing in bookings/insurance/Stripe/tolls. */}
+      {me?.isSuperAdmin && tally && (
+        <div style={{ margin: '0 0 1.5rem' }}>
+          <h2 style={{ fontSize: '1.05rem', margin: '0 0 2px', color: '#111827' }}>📊 Running Tally — Weekly Bills</h2>
+          <div style={{ color: '#374151', fontSize: '0.82rem', margin: '0 0 12px' }}>
+            Every weekly TeqMobility bill you add stacks up here for {MONTHS.find((x) => x.value === month)?.label || month} — month-to-date totals and running overstay losses, saved in the system.
+          </div>
+          {(!tally.entries || tally.entries.length === 0) ? (
+            <div style={{ background: '#111', border: '1px solid #333', borderRadius: 10, padding: '14px 16px', color: '#9aa1ac', fontSize: '0.85rem' }}>
+              No bills added yet. Upload a TeqMobility bill above, then click <strong style={{ color: '#fff' }}>"Add this bill to the running tally."</strong>
+            </div>
+          ) : (
+            <>
+              <div className="admin-table-wrap">
+                <table className="admin-table">
+                  <thead>
+                    <tr><th>Bill</th><th>Billed days</th><th>Your days</th><th>Net</th><th></th></tr>
+                  </thead>
+                  <tbody>
+                    {tally.entries.map((e) => (
+                      <tr key={e._id}>
+                        <td><strong>{e.label || 'Bill'}</strong></td>
+                        <td>{e.teqDays}</td>
+                        <td>{e.yourDays}</td>
+                        <td style={{ color: e.net < 0 ? '#dc2626' : '#059669', fontWeight: 700 }}>
+                          {e.net === 0 ? 'even' : e.net > 0 ? `ahead ${e.net}` : `short ${Math.abs(e.net)}`}
+                        </td>
+                        <td><button type="button" onClick={() => removeTallyEntry(e._id)} title="Remove from tally"
+                          style={{ background: 'none', border: 'none', color: '#9ca3af', cursor: 'pointer', fontSize: '0.95rem' }}>&times;</button></td>
+                      </tr>
+                    ))}
+                    <tr style={{ background: '#f8fafc', fontWeight: 800 }}>
+                      <td>Month to date</td>
+                      <td>{tally.totals.teqDays}</td>
+                      <td>{tally.totals.yourDays}</td>
+                      <td style={{ color: tally.totals.net < 0 ? '#dc2626' : '#059669' }}>
+                        {tally.totals.net === 0 ? 'even' : tally.totals.net > 0 ? `ahead ${tally.totals.net}` : `short ${Math.abs(tally.totals.net)}`}
+                      </td>
+                      <td></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              {tally.losses && tally.losses.length > 0 && (
+                <div style={{ marginTop: 10, background: 'rgba(239,68,68,.08)', border: '1px solid rgba(239,68,68,.3)', borderRadius: 10, padding: '10px 14px', fontSize: '0.82rem', color: '#dc2626' }}>
+                  💸 <strong>Overstay losses to date ({tally.lossDays} day{tally.lossDays === 1 ? '' : 's'}):</strong>{' '}
+                  {tally.losses.map((l, i) => <span key={l.driver}>{i > 0 ? ', ' : ''}<strong>{l.driver}</strong> ({l.days}d)</span>)}
+                </div>
+              )}
+            </>
+          )}
         </div>
       )}
 
