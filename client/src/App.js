@@ -14,6 +14,7 @@ import ForgotPassword from './pages/Auth/ForgotPassword';
 import ResetPassword from './pages/Auth/ResetPassword';
 import DashboardRedirect from './pages/DashboardRedirect';
 import Logout from './pages/Logout';
+import CampaignRedirect from './pages/CampaignRedirect';
 
 // Driver pages
 import Marketplace from './pages/Driver/Marketplace';
@@ -81,6 +82,8 @@ function App() {
             <Route path="/logout" element={<Logout />} />
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
+            {/* Campaign tracking-redirect (e.g. email button ?ref=hostemail → Host Guide) */}
+            <Route path="/go" element={<CampaignRedirect />} />
             <Route path="/forgot-password" element={<ForgotPassword />} />
             <Route path="/reset-password/:token" element={<ResetPassword />} />
 

@@ -706,7 +706,8 @@ router.get('/gps-leaders-interest', adminAuth, async (req, res) => {
 // to show a clean name in the box; any tag NOT listed simply falls back to
 // showing its raw tag, so tracking never breaks if a name is missing.
 const CAMPAIGN_LABELS = {
-  alexprofits: 'Alex Profits'
+  alexprofits: 'Alex Profits',
+  hostemail: 'Host Email Blast'
 };
 
 router.get('/campaign-referrals', adminAuth, async (req, res) => {
@@ -2465,7 +2466,7 @@ function becomeHostEmailHtml(firstName, unsubscribeUrl) {
           </div>
           <p style="margin:0 0 6px;text-align:center;color:#555555;font-size:14px;">Verified renters. Full control. Real income on your schedule.</p>
           <p style="text-align:center;margin:22px 0 4px;">
-            <a href="https://rentufs.com/host-guide" style="display:inline-block;background:#00FF66;color:#042f1f;font-weight:900;font-size:16px;padding:16px 46px;border-radius:8px;text-decoration:none;">See how it works &rarr;</a>
+            <a href="https://app.rentufs.com/go?ref=hostemail" style="display:inline-block;background:#00FF66;color:#042f1f;font-weight:900;font-size:16px;padding:16px 46px;border-radius:8px;text-decoration:none;">See how it works &rarr;</a>
           </p>
           <p style="margin:18px 0 0;text-align:center;color:#6b7280;font-size:13.5px;line-height:1.6;">Questions or need a hand? Just reply to this email, call or text <a href="tel:+13187368837" style="color:#10b981;font-weight:bold;text-decoration:none;">318-RENT-UFS</a>, or email <a href="mailto:support@rentufs.com" style="color:#10b981;text-decoration:none;">support@rentufs.com</a>.<br><strong style="color:#111827;">&mdash; The RentUFS Team</strong></p>
         </div>
