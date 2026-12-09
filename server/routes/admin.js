@@ -2777,7 +2777,7 @@ router.post('/broadcast', adminAuth, async (req, res) => {
         : isGpsLeaders ? '🛰️ Protect your car — GPS Leaders, $129 with no monthly fee'
         : isTollspot ? '🛣️ Stop paying for your renters\' tolls'
         : holiday ? holiday.subject
-        : isHostPitch ? 'List your car on RentUFS — keep 100% of your earnings 🚗'
+        : isHostPitch ? 'List your car on RentUFS — 100% commission-free 🚗'
         : 'A message from RentUFS');
 
     // Public base URL — used to build unsubscribe links for both prospects
@@ -3005,7 +3005,7 @@ router.post('/email-test', adminAuth, async (req, res) => {
       case 'become_host':
         result = await sendEmail({
           to,
-          subject: 'List your car on RentUFS — keep 100% of your earnings 🚗',
+          subject: 'List your car on RentUFS — 100% commission-free 🚗',
           html: becomeHostEmailHtml('', null)
         });
         break;
