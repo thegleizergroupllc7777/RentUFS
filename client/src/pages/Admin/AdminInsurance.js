@@ -470,61 +470,79 @@ const AdminInsurance = () => {
             </table>
           </div>
 
-          {/* Bottom line */}
-          <div style={{ marginTop: 14, background: '#111', border: '1px solid #333', borderRadius: 12, padding: '16px 18px', display: 'flex', flexWrap: 'wrap', gap: 20, alignItems: 'center', justifyContent: 'space-between' }}>
-            <div style={{ display: 'flex', gap: 26, flexWrap: 'wrap' }}>
-              <div><div style={{ fontSize: '0.72rem', color: '#9aa1ac', fontWeight: 700 }}>YOUR TOTAL</div><div style={{ fontSize: '1.6rem', fontWeight: 800, color: '#fff' }}>{teq.yourTotal}</div></div>
-              <div><div style={{ fontSize: '0.72rem', color: '#9aa1ac', fontWeight: 700 }}>TEQMOBILITY TOTAL</div><div style={{ fontSize: '1.6rem', fontWeight: 800, color: '#fff' }}>{teq.teqTotal}</div></div>
-              <div><div style={{ fontSize: '0.72rem', color: '#9aa1ac', fontWeight: 700 }}>NET</div><div style={{ fontSize: '1.6rem', fontWeight: 800, color: teq.net < 0 ? '#f87171' : '#10b981' }}>{teq.net === 0 ? 'even' : teq.net > 0 ? `+${teq.net} ahead` : `short ${Math.abs(teq.net)} days`}</div></div>
-            </div>
-            <div style={{
-              background: teq.net < 0 ? 'rgba(239,68,68,.15)' : 'rgba(16,185,129,.15)',
-              border: `1px solid ${teq.net < 0 ? 'rgba(239,68,68,.4)' : 'rgba(16,185,129,.4)'}`,
-              color: teq.net < 0 ? '#f87171' : '#10b981', borderRadius: 10, padding: '10px 16px', fontSize: '0.85rem', fontWeight: 700, maxWidth: 460
-            }}>
-              {teq.net < 0
-                ? (() => {
-                    // Build the real breakdown of the shortfall by driver:
-                    //  • matched rows that came up short (your record under the bill)
-                    //  • "extra" rows on the bill that never matched your tab (overstays /
-                    //    name mismatches — e.g. a renter who stopped paying but kept the car)
-                    const contributors = [
-                      ...teq.recon.filter((r) => r.status === 'short')
-                        .map((r) => ({ driver: r.driver, days: Math.abs(r.diff), kind: 'matched' })),
-                      ...teq.extra.map((x) => ({ driver: x.driver, days: x.days, kind: 'extra' })),
-                    ].sort((a, b) => b.days - a.days);
-                    const aheadTotal = teq.recon
-                      .filter((r) => r.status === 'ahead')
-                      .reduce((s, r) => s + Math.abs(r.diff), 0);
-                    return (
-                      <div style={{ textAlign: 'left' }}>
-                        <div style={{ marginBottom: 6 }}>
-                          🚩 Short <strong style={{ color: '#fff' }}>{Math.abs(teq.net)} day{Math.abs(teq.net) === 1 ? '' : 's'}</strong>
-                          {contributors.length > 0 ? ' — who it’s from:' : '.'}
+          {/* Bottom line — plain-English losses. Two numbers that matter:
+              LOST (overstays, real money gone) and WATCHING (open trips that
+              reconcile). "Short/ahead" day-count is demoted to a small bill-check
+              line because the net is timing noise, not a loss. Same data as before. */}
+          {(() => {
+            // LOST = overstays: on the bill, never matched in your tab (money gone).
+            const lostRows = teq.extra || [];
+            const thisBillLoss = lostRows.reduce((s, x) => s + x.days, 0);
+            // WATCHING = matched trips where your record is under — usually open
+            // trips that reconcile when they close; a loss only if never paid.
+            const watchRows = teq.recon
+              .filter((r) => r.status === 'short')
+              .map((r) => ({ driver: r.driver, days: Math.abs(r.diff) }));
+            const watchDays = watchRows.reduce((s, w) => s + w.days, 0);
+            const aheadTotal = teq.recon
+              .filter((r) => r.status === 'ahead')
+              .reduce((s, r) => s + Math.abs(r.diff), 0);
+            // December-to-date overstay losses come from the saved running tally.
+            const monthLoss = tally && typeof tally.lossDays === 'number' ? tally.lossDays : thisBillLoss;
+            const allClear = thisBillLoss === 0 && watchRows.length === 0;
+            const names = (arr) => arr.map((x) => x.driver).filter(Boolean).join(', ');
+            return (
+              <div style={{ marginTop: 14, background: '#111', border: '1px solid #333', borderRadius: 12, padding: '20px 22px', display: 'flex', flexWrap: 'wrap', gap: 24, alignItems: 'stretch', justifyContent: 'space-between' }}>
+                {/* Left: the two numbers that matter */}
+                <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', minWidth: 300 }}>
+                  <div style={{ display: 'flex', gap: 28 }}>
+                    <div>
+                      <div style={{ fontSize: '0.7rem', color: '#9aa1ac', fontWeight: 700, letterSpacing: 1, textTransform: 'uppercase' }}>💸 This bill</div>
+                      <div style={{ fontSize: '2.4rem', fontWeight: 800, color: thisBillLoss > 0 ? '#f87171' : '#10b981', lineHeight: 1 }}>{thisBillLoss}<span style={{ fontSize: '1.1rem', fontWeight: 700, color: thisBillLoss > 0 ? '#fca5a5' : '#6ee7b7' }}> day{thisBillLoss === 1 ? '' : 's'}</span></div>
+                      <div style={{ fontSize: '0.78rem', color: '#f9fafb', fontWeight: 600, marginTop: 6 }}>{thisBillLoss > 0 ? names(lostRows) : 'no overstay losses'}</div>
+                    </div>
+                    <div style={{ width: 1, background: '#333' }} />
+                    <div>
+                      <div style={{ fontSize: '0.7rem', color: '#9aa1ac', fontWeight: 700, letterSpacing: 1, textTransform: 'uppercase' }}>📅 {monthLabel} to date</div>
+                      <div style={{ fontSize: '2.4rem', fontWeight: 800, color: monthLoss > 0 ? '#f87171' : '#10b981', lineHeight: 1 }}>{monthLoss}<span style={{ fontSize: '1.1rem', fontWeight: 700, color: monthLoss > 0 ? '#fca5a5' : '#6ee7b7' }}> day{monthLoss === 1 ? '' : 's'}</span></div>
+                      <div style={{ fontSize: '0.78rem', color: '#9aa1ac', fontWeight: 500, marginTop: 6 }}>overstay losses (saved)</div>
+                    </div>
+                  </div>
+                  <div style={{ marginTop: 14, fontSize: '0.74rem', color: '#9aa1ac', borderTop: '1px solid #2a2a2a', paddingTop: 10 }}>
+                    Bill check: your <strong style={{ color: '#d1d5db' }}>{teq.yourTotal}</strong> vs TeqMobility <strong style={{ color: '#d1d5db' }}>{teq.teqTotal}</strong>
+                    {aheadTotal > 0 ? <span style={{ color: '#6b7280' }}> · {aheadTotal} day{aheadTotal === 1 ? '' : 's'} ahead (timing, evens out)</span> : null}
+                  </div>
+                </div>
+                {/* Right: plain-English breakdown */}
+                <div style={{ flex: '1 1 320px', background: allClear ? 'rgba(16,185,129,.1)' : 'rgba(239,68,68,.08)', border: `1px solid ${allClear ? 'rgba(16,185,129,.35)' : 'rgba(239,68,68,.3)'}`, borderRadius: 12, padding: '16px 18px', display: 'flex', flexDirection: 'column', gap: 12, justifyContent: 'center' }}>
+                  {allClear ? (
+                    <div style={{ color: '#10b981', fontWeight: 700, fontSize: '0.9rem' }}>✅ No losses on this bill — you and TeqMobility line up.</div>
+                  ) : (
+                    <>
+                      {thisBillLoss > 0 && (
+                        <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
+                          <span style={{ fontSize: '1.05rem' }}>💸</span>
+                          <div>
+                            <div style={{ fontSize: '0.9rem', fontWeight: 800, color: '#f87171' }}>LOST: {thisBillLoss} day{thisBillLoss === 1 ? '' : 's'} — {names(lostRows)}</div>
+                            <div style={{ fontSize: '0.76rem', color: '#9aa1ac', marginTop: 2 }}>Overstay — car stayed covered, renter never paid. This is real money gone.</div>
+                          </div>
                         </div>
-                        {contributors.map((c) => (
-                          <div key={c.driver + c.kind} style={{ fontWeight: 600, marginBottom: 2 }}>
-                            • <strong style={{ color: '#fff' }}>{c.driver}</strong> — {c.days} day{c.days === 1 ? '' : 's'}{' '}
-                            <span style={{ color: '#d0a0a0', fontWeight: 500 }}>
-                              {c.kind === 'extra'
-                                ? '(on the bill, not matched in your tab — overstay or name mismatch)'
-                                : '(matched trip, your record is under — may reconcile if the trip is still open)'}
-                            </span>
+                      )}
+                      {watchRows.length > 0 && (
+                        <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
+                          <span style={{ fontSize: '1.05rem' }}>👀</span>
+                          <div>
+                            <div style={{ fontSize: '0.9rem', fontWeight: 800, color: '#fbbf24' }}>WATCHING: {watchDays} day{watchDays === 1 ? '' : 's'} — {names(watchRows)}</div>
+                            <div style={{ fontSize: '0.76rem', color: '#9aa1ac', marginTop: 2 }}>Trip still open. Clears itself when returned — only a loss if never paid.</div>
                           </div>
-                        ))}
-                        {aheadTotal > 0 && (
-                          <div style={{ color: '#9aa1ac', fontWeight: 500, marginTop: 4 }}>
-                            (offset by {aheadTotal} day{aheadTotal === 1 ? '' : 's'} you were ahead on other trips)
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })()
-                : teq.net > 0
-                  ? <>✅ You collected <strong style={{ color: '#fff' }}>{teq.net} more days</strong> than the bill — fully covered.</>
-                  : <>✅ Exact match — you and TeqMobility agree on every day.</>}
-            </div>
-          </div>
+                        </div>
+                      )}
+                    </>
+                  )}
+                </div>
+              </div>
+            );
+          })()}
 
           {teq.extra.length > 0 && (
             <div style={{ marginTop: 10, background: 'rgba(245,158,11,.1)', border: '1px solid rgba(245,158,11,.35)', borderRadius: 10, padding: '10px 14px', fontSize: '0.82rem', color: '#fbbf24' }}>
@@ -564,37 +582,44 @@ const AdminInsurance = () => {
               <div className="admin-table-wrap">
                 <table className="admin-table">
                   <thead>
-                    <tr><th>Bill</th><th>Billed days</th><th>Your days</th><th>Net</th><th></th></tr>
+                    <tr><th>Bill</th><th>Billed days</th><th>Your days</th><th>💸 Lost (overstay)</th><th></th></tr>
                   </thead>
                   <tbody>
-                    {tally.entries.map((e) => (
-                      <tr key={e._id}>
-                        <td><strong>{e.label || 'Bill'}</strong></td>
-                        <td>{e.teqDays}</td>
-                        <td>{e.yourDays}</td>
-                        <td style={{ color: e.net < 0 ? '#dc2626' : '#059669', fontWeight: 700 }}>
-                          {e.net === 0 ? 'even' : e.net > 0 ? `ahead ${e.net}` : `short ${Math.abs(e.net)}`}
-                        </td>
-                        <td><button type="button" onClick={() => removeTallyEntry(e._id)} title="Remove from tally"
-                          style={{ background: 'none', border: 'none', color: '#9ca3af', cursor: 'pointer', fontSize: '0.95rem' }}>&times;</button></td>
-                      </tr>
-                    ))}
+                    {tally.entries.map((e) => {
+                      // Per-bill loss = the overstay ("extra") shortfalls only.
+                      // Matched-short ("watching") days are open trips, not losses.
+                      const lost = (e.shortfalls || []).filter((s) => s.kind === 'extra');
+                      const lostDays = lost.reduce((s, x) => s + x.days, 0);
+                      return (
+                        <tr key={e._id}>
+                          <td><strong>{e.label || 'Bill'}</strong></td>
+                          <td style={{ color: '#6b7280' }}>{e.teqDays}</td>
+                          <td style={{ color: '#6b7280' }}>{e.yourDays}</td>
+                          <td style={{ color: lostDays > 0 ? '#dc2626' : '#059669', fontWeight: 800 }}>
+                            {lostDays > 0
+                              ? <>{lostDays} day{lostDays === 1 ? '' : 's'}<span style={{ display: 'block', fontSize: '0.72rem', color: '#9ca3af', fontWeight: 600 }}>{lost.map((x) => x.driver).filter(Boolean).join(', ')}</span></>
+                              : '0'}
+                          </td>
+                          <td><button type="button" onClick={() => removeTallyEntry(e._id)} title="Remove from tally"
+                            style={{ background: 'none', border: 'none', color: '#9ca3af', cursor: 'pointer', fontSize: '0.95rem' }}>&times;</button></td>
+                        </tr>
+                      );
+                    })}
                     <tr style={{ background: '#f8fafc', fontWeight: 800 }}>
                       <td>Month to date</td>
                       <td>{tally.totals.teqDays}</td>
                       <td>{tally.totals.yourDays}</td>
-                      <td style={{ color: tally.totals.net < 0 ? '#dc2626' : '#059669' }}>
-                        {tally.totals.net === 0 ? 'even' : tally.totals.net > 0 ? `ahead ${tally.totals.net}` : `short ${Math.abs(tally.totals.net)}`}
-                      </td>
+                      <td style={{ color: (tally.lossDays || 0) > 0 ? '#dc2626' : '#059669' }}>{tally.lossDays || 0} day{(tally.lossDays || 0) === 1 ? '' : 's'}</td>
                       <td></td>
                     </tr>
                   </tbody>
                 </table>
               </div>
               {tally.losses && tally.losses.length > 0 && (
-                <div style={{ marginTop: 10, background: 'rgba(239,68,68,.08)', border: '1px solid rgba(239,68,68,.3)', borderRadius: 10, padding: '10px 14px', fontSize: '0.82rem', color: '#dc2626' }}>
-                  💸 <strong>Overstay losses to date ({tally.lossDays} day{tally.lossDays === 1 ? '' : 's'}):</strong>{' '}
-                  {tally.losses.map((l, i) => <span key={l.driver}>{i > 0 ? ', ' : ''}<strong>{l.driver}</strong> ({l.days}d)</span>)}
+                <div style={{ marginTop: 10, background: 'rgba(239,68,68,.08)', border: '1px solid rgba(239,68,68,.3)', borderRadius: 10, padding: '12px 16px', fontSize: '0.85rem', color: '#dc2626', display: 'flex', alignItems: 'center', gap: 12 }}>
+                  <span style={{ fontSize: '1.5rem', fontWeight: 800 }}>{tally.lossDays}</span>
+                  <span><strong>day{tally.lossDays === 1 ? '' : 's'} lost to overstays in {MONTHS.find((x) => x.value === month)?.label || month}</strong>{' · '}
+                  {tally.losses.map((l, i) => <span key={l.driver}>{i > 0 ? ', ' : ''}{l.driver} ({l.days}d)</span>)}</span>
                 </div>
               )}
             </>
