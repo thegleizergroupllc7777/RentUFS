@@ -470,23 +470,17 @@ const AdminInsurance = () => {
             </table>
           </div>
 
-          {/* Bottom line — plain-English losses. Two numbers that matter:
-              LOST (overstays, real money gone) and WATCHING (open trips that
-              reconcile). "Short/ahead" day-count is demoted to a small bill-check
-              line because the net is timing noise, not a loss. Same data as before. */}
+          {/* Bottom line — plain-English losses. Shows only the dead loss
+              (LOST = overstays, real money gone). Timing noise (open trips short
+              by a day, or days you're ahead) is intentionally not surfaced here;
+              a real overstay always reappears as a dead loss on a later bill. */}
           {(() => {
             // LOST = overstays: on the bill, never matched in your tab (money gone).
             const lostRows = teq.extra || [];
             const thisBillLoss = lostRows.reduce((s, x) => s + x.days, 0);
-            // WATCHING = matched trips where your record is under — usually open
-            // trips that reconcile when they close; a loss only if never paid.
-            const watchRows = teq.recon
-              .filter((r) => r.status === 'short')
-              .map((r) => ({ driver: r.driver, days: Math.abs(r.diff) }));
-            const watchDays = watchRows.reduce((s, w) => s + w.days, 0);
             // December-to-date overstay losses come from the saved running tally.
             const monthLoss = tally && typeof tally.lossDays === 'number' ? tally.lossDays : thisBillLoss;
-            const allClear = thisBillLoss === 0 && watchRows.length === 0;
+            const allClear = thisBillLoss === 0;
             const names = (arr) => arr.map((x) => x.driver).filter(Boolean).join(', ');
             return (
               <div style={{ marginTop: 14, background: '#111', border: '1px solid #333', borderRadius: 12, padding: '20px 22px', display: 'flex', flexWrap: 'wrap', gap: 24, alignItems: 'stretch', justifyContent: 'space-between' }}>
@@ -518,15 +512,6 @@ const AdminInsurance = () => {
                           <div>
                             <div style={{ fontSize: '0.9rem', fontWeight: 800, color: '#f87171' }}>LOST: {thisBillLoss} day{thisBillLoss === 1 ? '' : 's'} — {names(lostRows)}</div>
                             <div style={{ fontSize: '0.76rem', color: '#9aa1ac', marginTop: 2 }}>Overstay — car stayed covered, renter never paid. This is real money gone.</div>
-                          </div>
-                        </div>
-                      )}
-                      {watchRows.length > 0 && (
-                        <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
-                          <span style={{ fontSize: '1.05rem' }}>👀</span>
-                          <div>
-                            <div style={{ fontSize: '0.9rem', fontWeight: 800, color: '#fbbf24' }}>WATCHING: {watchDays} day{watchDays === 1 ? '' : 's'} — {names(watchRows)}</div>
-                            <div style={{ fontSize: '0.76rem', color: '#9aa1ac', marginTop: 2 }}>Trip still open. Clears itself when returned — only a loss if never paid.</div>
                           </div>
                         </div>
                       )}
