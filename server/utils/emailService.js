@@ -97,8 +97,12 @@ const sendEmail = async (mailOptions) => {
       html: mailOptions.html,
       headers: antiSpamHeaders,
       trackingSettings: {
-        clickTracking: { enable: false },
-        openTracking: { enable: false },
+        // Open/click tracking is ON only when the caller explicitly opts in
+        // (marketing broadcasts pass tracking:true). Transactional emails —
+        // receipts, bookings, tolls, password resets — leave it OFF so their
+        // links are never rewritten and they behave exactly as before.
+        clickTracking: { enable: mailOptions.tracking === true },
+        openTracking: { enable: mailOptions.tracking === true },
         subscriptionTracking: { enable: false }
       },
       mailSettings: {
