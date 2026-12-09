@@ -2512,15 +2512,15 @@ function listYourCarEmailHtml(firstName, unsubscribeUrl) {
         <div style="background:#f9fafb;padding:28px;color:#333333;font-size:15px;line-height:1.7;">
           <p style="margin:0 0 14px;">${greeting}</p>
           <p style="margin:0 0 18px;">You've already signed up as a RentUFS host &mdash; nice work. The only thing standing between your car and <strong>real income</strong> is a quick listing. Here's a 2-minute walkthrough &#128071;</p>
-          <a href="https://youtu.be/E94Lx7iVxpo" style="text-decoration:none;display:block;margin:0 0 22px;">
+          <a href="https://youtu.be/E94Lx7iVxpo" style="text-decoration:none;display:block;margin:0 0 14px;">
             <div style="position:relative;background:#000;border-radius:12px;overflow:hidden;border:2px solid #00FF66;">
-              <img src="https://img.youtube.com/vi/E94Lx7iVxpo/hqdefault.jpg" alt="How to Host Your Car on RentUFS" width="540" style="display:block;width:100%;height:auto;opacity:0.82;border:0;">
-              <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:80px;height:80px;background:#00FF66;border-radius:50%;">
-                <div style="position:absolute;top:50%;left:55%;transform:translate(-50%,-50%);width:0;height:0;border-top:19px solid transparent;border-bottom:19px solid transparent;border-left:30px solid #000;"></div>
-              </div>
+              <img src="https://img.youtube.com/vi/E94Lx7iVxpo/hqdefault.jpg" alt="How to Host Your Car on RentUFS" width="540" style="display:block;width:100%;height:auto;opacity:0.9;border:0;">
               <div style="position:absolute;bottom:10px;left:0;right:0;text-align:center;color:#fff;font-weight:bold;font-size:14px;text-shadow:0 1px 5px rgba(0,0,0,0.9);">&#9654; How to Host Your Car — 2:29</div>
             </div>
           </a>
+          <p style="text-align:center;margin:0 0 22px;">
+            <a href="https://youtu.be/E94Lx7iVxpo" style="display:inline-block;background:#111111;color:#00FF66;border:2px solid #00FF66;padding:11px 26px;text-decoration:none;border-radius:8px;font-weight:800;font-size:14px;">&#9654; Watch the 2-min video</a>
+          </p>
           <div style="text-align:center;margin:0 0 18px;">
             <span style="display:inline-block;background:#111111;color:#ffffff;font-size:12.5px;font-weight:700;padding:10px 15px;border-radius:22px;margin:5px;">&#128663; Vehicle inventory</span>
             <span style="display:inline-block;background:#111111;color:#ffffff;font-size:12.5px;font-weight:700;padding:10px 15px;border-radius:22px;margin:5px;">&#128737;&#65039; Insured every trip</span><br>
