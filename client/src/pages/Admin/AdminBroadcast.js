@@ -375,6 +375,20 @@ const AdminBroadcast = () => {
           </div>
         </div>
 
+        {/* Result — shown right under the broadcast form so it's easy to see after sending */}
+        {result && (
+          <div style={{ ...card, borderColor: '#bbf7d0', background: '#f0fdf4' }}>
+            <strong style={{ color: '#065f46' }}>Done! ✅</strong>
+            <div style={{ fontSize: '0.9rem', color: '#065f46', marginTop: 8, lineHeight: 1.7 }}>
+              {doEmail && <div>📧 Email — sent: <strong>{result.emailSent}</strong>, skipped: {result.emailSkipped}, failed: {result.emailFailed}</div>}
+              {doSms && <div>📱 Text — sent: <strong>{result.smsSent}</strong>, skipped: {result.smsSkipped}, failed: {result.smsFailed}</div>}
+              <div style={{ color: '#6b7280', marginTop: 4, fontSize: '0.82rem' }}>
+                "Skipped" = people without that contact method, who opted out (email), or who didn't opt in to texts (SMS).
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* Holiday auto-send switch — owner only */}
         {me?.isSuperAdmin && (
           <div style={{ ...card, borderColor: holidayAuto ? '#bbf7d0' : '#e5e7eb', background: holidayAuto ? '#f0fdf4' : '#fff' }}>
@@ -425,20 +439,6 @@ const AdminBroadcast = () => {
               >
                 {welcomePromoSaving ? 'Saving…' : welcomePromo ? '✅ ON — box live at checkout' : 'OFF — turn on'}
               </button>
-            </div>
-          </div>
-        )}
-
-        {/* Result */}
-        {result && (
-          <div style={{ ...card, borderColor: '#bbf7d0', background: '#f0fdf4' }}>
-            <strong style={{ color: '#065f46' }}>Done! ✅</strong>
-            <div style={{ fontSize: '0.9rem', color: '#065f46', marginTop: 8, lineHeight: 1.7 }}>
-              {doEmail && <div>📧 Email — sent: <strong>{result.emailSent}</strong>, skipped: {result.emailSkipped}, failed: {result.emailFailed}</div>}
-              {doSms && <div>📱 Text — sent: <strong>{result.smsSent}</strong>, skipped: {result.smsSkipped}, failed: {result.smsFailed}</div>}
-              <div style={{ color: '#6b7280', marginTop: 4, fontSize: '0.82rem' }}>
-                "Skipped" = people without that contact method, who opted out (email), or who didn't opt in to texts (SMS).
-              </div>
             </div>
           </div>
         )}
