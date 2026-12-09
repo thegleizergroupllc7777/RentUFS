@@ -258,11 +258,13 @@ const AdminBroadcast = () => {
               <label style={label}>Email design</label>
               <select style={input} value={design} onChange={(e) => setDesign(e.target.value)}>
                 <option value="">Standard message (write your own)</option>
-                <optgroup label="──────── Business & Host Outreach ────────">
-                  <option value="grab_keys">🔑 Grab the Keys — invite drivers to book a car (pre-designed)</option>
+                <optgroup label="──────── Host Outreach ────────">
                   <option value="become_host">Become a Host — pitch email (pre-designed)</option>
                   <option value="list_car">List Your Car — reminder for signed-up hosts (pre-designed)</option>
                   <option value="host_video">🎥 How to Host — YouTube video included (email + SMS)</option>
+                </optgroup>
+                <optgroup label="──────── Driver Outreach ────────">
+                  <option value="grab_keys">🔑 Grab the Keys — invite drivers to book a car (pre-designed)</option>
                 </optgroup>
                 <optgroup label="──────── Host Integrations ────────">
                   <option value="tollspot">🛣️ TollSpot — host intro (pre-designed)</option>
