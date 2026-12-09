@@ -484,20 +484,12 @@ const AdminInsurance = () => {
             const names = (arr) => arr.map((x) => x.driver).filter(Boolean).join(', ');
             return (
               <div style={{ marginTop: 14, background: '#111', border: '1px solid #333', borderRadius: 12, padding: '20px 22px', display: 'flex', flexWrap: 'wrap', gap: 24, alignItems: 'stretch', justifyContent: 'space-between' }}>
-                {/* Left: the two numbers that matter */}
+                {/* Left: running month-to-date overstay loss (the one number). */}
                 <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', minWidth: 300 }}>
-                  <div style={{ display: 'flex', gap: 28 }}>
-                    <div>
-                      <div style={{ fontSize: '0.7rem', color: '#9aa1ac', fontWeight: 700, letterSpacing: 1, textTransform: 'uppercase' }}>💸 This bill</div>
-                      <div style={{ fontSize: '2.4rem', fontWeight: 800, color: thisBillLoss > 0 ? '#f87171' : '#10b981', lineHeight: 1 }}>{thisBillLoss}<span style={{ fontSize: '1.1rem', fontWeight: 700, color: thisBillLoss > 0 ? '#fca5a5' : '#6ee7b7' }}> day{thisBillLoss === 1 ? '' : 's'}</span></div>
-                      <div style={{ fontSize: '0.78rem', color: '#f9fafb', fontWeight: 600, marginTop: 6 }}>{thisBillLoss > 0 ? names(lostRows) : 'no overstay losses'}</div>
-                    </div>
-                    <div style={{ width: 1, background: '#333' }} />
-                    <div>
-                      <div style={{ fontSize: '0.7rem', color: '#9aa1ac', fontWeight: 700, letterSpacing: 1, textTransform: 'uppercase' }}>📅 {monthLabel} to date</div>
-                      <div style={{ fontSize: '2.4rem', fontWeight: 800, color: monthLoss > 0 ? '#f87171' : '#10b981', lineHeight: 1 }}>{monthLoss}<span style={{ fontSize: '1.1rem', fontWeight: 700, color: monthLoss > 0 ? '#fca5a5' : '#6ee7b7' }}> day{monthLoss === 1 ? '' : 's'}</span></div>
-                      <div style={{ fontSize: '0.78rem', color: '#9aa1ac', fontWeight: 500, marginTop: 6 }}>overstay losses (saved)</div>
-                    </div>
+                  <div>
+                    <div style={{ fontSize: '0.7rem', color: '#9aa1ac', fontWeight: 700, letterSpacing: 1, textTransform: 'uppercase' }}>📅 {monthLabel} to date</div>
+                    <div style={{ fontSize: '2.6rem', fontWeight: 800, color: monthLoss > 0 ? '#f87171' : '#10b981', lineHeight: 1 }}>{monthLoss}<span style={{ fontSize: '1.2rem', fontWeight: 700, color: monthLoss > 0 ? '#fca5a5' : '#6ee7b7' }}> day{monthLoss === 1 ? '' : 's'}</span></div>
+                    <div style={{ fontSize: '0.78rem', color: '#9aa1ac', fontWeight: 500, marginTop: 6 }}>overstay losses (saved)</div>
                   </div>
                 </div>
                 {/* Right: plain-English breakdown */}
