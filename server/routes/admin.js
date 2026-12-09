@@ -2438,32 +2438,40 @@ function becomeHostEmailHtml(firstName, unsubscribeUrl) {
   const unsub = unsubscribeUrl
     ? `<br><a href="${unsubscribeUrl}" style="color:#064e3b;text-decoration:underline">Unsubscribe</a>`
     : '';
+  const chip = (text) => `<span style="display:inline-block;background:#111111;color:#ffffff;font-size:12.5px;font-weight:700;padding:9px 15px;border-radius:20px;margin:4px;"><span style="color:#00FF66;">&#10003;</span> ${text}</span>`;
   return `<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"></head>
   <body style="margin:0;padding:0;background:#eef0f2;font-family:Arial,Helvetica,sans-serif;">
     <div style="max-width:600px;margin:0 auto;padding:20px;">
-      <div style="border:3px solid #00FF66;border-radius:8px;overflow:hidden;">
-        <div style="background:#000000;padding:26px 20px;text-align:center;">
-          <span style="display:inline-block;"><img src="https://app.rentufs.com/rentufs-logo-white.png" alt="RentUFS" height="36" style="height:36px;width:auto;display:block;border:0;"></span>
+      <div style="border:3px solid #00FF66;border-radius:10px;overflow:hidden;">
+        <!-- Hero -->
+        <div style="background:#000000;padding:30px 26px 32px;text-align:center;">
+          <img src="https://app.rentufs.com/rentufs-logo-white.png" alt="RentUFS" height="36" style="height:36px;width:auto;display:block;margin:0 auto 22px;border:0;">
+          <h1 style="color:#ffffff;font-size:30px;line-height:1.18;font-weight:800;margin:0 0 10px;">Your car. Your money. <span style="color:#00FF66;">100% of it.</span> 🚗</h1>
+          <p style="color:#c9ced6;font-size:14px;margin:0;">Peer-to-peer car sharing — with 0% commission, always.</p>
         </div>
-        <div style="background:#f9fafb;padding:30px 28px;color:#333333;font-size:15px;line-height:1.7;">
-          <p style="margin:0 0 14px;font-size:1.25rem;font-weight:bold;color:#111827;">Turn your car into income — and keep 100% of it. 🚗</p>
-          <p style="margin:0 0 14px;">${greeting}</p>
-          <p style="margin:0 0 14px;">RentUFS is a car-sharing marketplace that connects your vehicle with verified, insured renters — so your car earns money even when you're not using it.</p>
-          <p style="margin:0 0 10px;">Here's why hosts choose us:</p>
-          <ul style="margin:0 0 18px;padding-left:20px;">
-            <li style="margin-bottom:6px;"><strong>0% commission</strong> — you keep <strong>100%</strong> of your rental income.</li>
-            <li style="margin-bottom:6px;">You set your own <strong>price and availability</strong>.</li>
-            <li style="margin-bottom:6px;">Every renter is <strong>verified and insured</strong> during the trip.</li>
-            <li style="margin-bottom:6px;">Simple setup — list your car in minutes.</li>
-          </ul>
-          <p style="margin:0 0 8px;">Want to see exactly how it works? Our Host Guide walks you through everything:</p>
-          <p style="text-align:center;margin:22px 0;">
-            <a href="https://rentufs.com/host-guide" style="display:inline-block;background:#10b981;color:#ffffff;padding:13px 32px;text-decoration:none;border-radius:6px;font-weight:bold;">View the Host Guide</a>
+        <!-- Green stat bar -->
+        <div style="background:#00FF66;text-align:center;padding:16px;">
+          <div style="font-size:21px;color:#042f1f;font-weight:900;">0% commission — you keep every dollar</div>
+          <div style="font-size:12.5px;color:#064e3b;font-weight:700;">Most platforms take a cut. We take nothing.</div>
+        </div>
+        <!-- Body -->
+        <div style="background:#ffffff;padding:28px;color:#333333;font-size:15px;line-height:1.7;">
+          <p style="margin:0 0 20px;text-align:center;">${greeting} that car sitting in your driveway could be earning you money right now. RentUFS connects it with <strong>verified, insured renters</strong> — you stay in full control.</p>
+          <div style="text-align:center;margin:0 0 22px;padding:20px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;">
+            <div style="font-size:44px;font-weight:900;color:#10b981;line-height:1;">100%</div>
+            <div style="font-size:13px;color:#166534;font-weight:800;margin-top:6px;letter-spacing:0.3px;">OF THE EARNINGS STAY YOURS &mdash; $0 COMMISSION</div>
+          </div>
+          <div style="text-align:center;margin:0 0 20px;">
+            ${chip('You set the price')}${chip('Insured trips')}${chip('No monthly fees')}${chip('List in minutes')}
+          </div>
+          <p style="margin:0 0 6px;text-align:center;color:#555555;font-size:14px;">Verified renters. Full control. Real income from a car you already own.</p>
+          <p style="text-align:center;margin:22px 0 4px;">
+            <a href="https://rentufs.com/host-guide" style="display:inline-block;background:#00FF66;color:#042f1f;font-weight:900;font-size:16px;padding:16px 46px;border-radius:8px;text-decoration:none;">See how it works &rarr;</a>
           </p>
-          <p style="margin:0;">Questions or need a hand getting started? Just reply to this email, call or text us at <a href="tel:+13187368837" style="color:#10b981;font-weight:bold;">318-RENT-UFS</a>, or email <a href="mailto:support@rentufs.com" style="color:#10b981;">support@rentufs.com</a> — we're happy to help.</p>
-          <p style="margin:16px 0 0;">Looking forward to having you on board,<br>The RentUFS Team</p>
+          <p style="margin:18px 0 0;text-align:center;color:#6b7280;font-size:13.5px;line-height:1.6;">Questions or need a hand? Just reply to this email, call or text <a href="tel:+13187368837" style="color:#10b981;font-weight:bold;text-decoration:none;">318-RENT-UFS</a>, or email <a href="mailto:support@rentufs.com" style="color:#10b981;text-decoration:none;">support@rentufs.com</a>.<br><strong style="color:#111827;">&mdash; The RentUFS Team</strong></p>
         </div>
-        <div style="background:#00FF66;text-align:center;color:#000000;padding:20px;font-size:12px;line-height:1.6;">
+        <!-- Footer -->
+        <div style="background:#00FF66;text-align:center;color:#042f1f;padding:18px;font-size:12px;line-height:1.6;">
           &copy; ${new Date().getFullYear()} RentUFS. All rights reserved.<br>
           597 West Side Ave PMB 194, Jersey City, NJ 07304${unsub}
         </div>
