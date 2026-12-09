@@ -25,33 +25,6 @@ const pill = (active) => ({
 
 const AdminBroadcast = () => {
   const { user: me } = useAuth();
-  const [insTesting, setInsTesting] = useState(false);
-  const [insResult, setInsResult] = useState(null);
-  const [insVehicles, setInsVehicles] = useState([]);
-  const [insVin, setInsVin] = useState('');
-
-  const loadInsVehicles = useCallback(async () => {
-    try {
-      const { data } = await axios.get('/api/admin/insurance-test/vehicles');
-      setInsVehicles(data);
-    } catch (e) { /* non-blocking */ }
-  }, []);
-
-  const runInsuranceTest = async () => {
-    const picked = insVehicles.find(v => v.vin === insVin);
-    const label = picked ? `${picked.label} (${picked.state})` : 'the first registered vehicle';
-    if (!window.confirm(`Run an insurance coverage test on ${label}?\n\nUses a test driver — no reservation, no customer charged. Any coverage that starts is cancelled immediately.\n\n⚠️ If the state IS covered, coverage will SUCCEED and TeqMobility may charge RentUFS. (A non-covered state like NJ fails for free.)`)) return;
-    setInsResult(null);
-    setInsTesting(true);
-    try {
-      const { data } = await axios.post('/api/admin/insurance-test', insVin ? { vin: insVin } : {});
-      setInsResult(data);
-    } catch (e) {
-      setInsResult({ error: e.response?.data?.error || e.response?.data?.message || 'Test failed.' });
-    } finally {
-      setInsTesting(false);
-    }
-  };
 
   const [channel, setChannel] = useState('email');
   const [audience, setAudience] = useState('both');
@@ -157,7 +130,6 @@ const AdminBroadcast = () => {
   // the design so the plain message box is always available (avoids getting stuck
   // with no message field and the design dropdown hidden).
   useEffect(() => { if (channel === 'sms') setDesign(''); }, [channel]);
-  useEffect(() => { if (me?.isSuperAdmin) loadInsVehicles(); }, [me, loadInsVehicles]);
   useEffect(() => { if (me?.isSuperAdmin) loadHolidayAuto(); }, [me, loadHolidayAuto]);
   useEffect(() => { if (me?.isSuperAdmin) loadWelcomePromo(); }, [me, loadWelcomePromo]);
 
@@ -541,48 +513,6 @@ const AdminBroadcast = () => {
           </div>
           {testMsg && <div style={{ marginTop: 10, fontSize: '0.9rem', color: testMsg.startsWith('✅') ? '#065f46' : '#b91c1c' }}>{testMsg}</div>}
         </div>
-
-        {/* Insurance coverage test — owner only */}
-        {me?.isSuperAdmin && (
-          <div style={card}>
-            <div style={{ fontWeight: 700, marginBottom: 6 }}>Test insurance coverage</div>
-            <div style={{ color: '#6b7280', fontSize: '0.85rem', marginBottom: 12 }}>
-              Checks TeqMobility directly with a <strong>test driver</strong> — no reservation is created and no customer is charged. Any coverage that starts is cancelled immediately.
-            </div>
-            <div style={{ background: '#fffbeb', border: '1px solid #fde68a', borderRadius: 8, padding: '10px 12px', fontSize: '0.82rem', color: '#92400e', marginBottom: 12 }}>
-              ⚠️ A non-covered state (like NJ) fails for <strong>free</strong>. If the state IS covered, coverage <strong>succeeds</strong> and TeqMobility may <strong>charge</strong> RentUFS.
-            </div>
-            <div style={{ marginBottom: 12 }}>
-              <label style={label}>Vehicle to test</label>
-              <select style={{ ...input, minWidth: 260 }} value={insVin} onChange={(e) => setInsVin(e.target.value)}>
-                <option value="">First registered vehicle</option>
-                {insVehicles.map(v => (
-                  <option key={v.vin} value={v.vin}>{v.label} — {v.state}</option>
-                ))}
-              </select>
-              <div style={{ fontSize: '0.8rem', color: '#6b7280', marginTop: 6 }}>
-                The state shown is what RentUFS has on file for each car. TeqMobility doesn't cover NJ — covered states (e.g. GA, TX) will charge if the test succeeds.
-              </div>
-            </div>
-            <button onClick={runInsuranceTest} disabled={insTesting} style={{ ...pill(true), padding: '10px 20px', opacity: insTesting ? 0.6 : 1 }}>
-              {insTesting ? 'Testing…' : 'Run insurance test'}
-            </button>
-            {insResult && (
-              <div style={{ marginTop: 12, fontSize: '0.9rem' }}>
-                {insResult.error ? (
-                  <div style={{ color: '#b91c1c' }}>❌ Still failing: {insResult.error}</div>
-                ) : insResult.started ? (
-                  <div style={{ color: '#065f46' }}>
-                    ✅ Coverage started successfully on {insResult.vehicle} — insurance is working! {insResult.cancelled ? '(test coverage cancelled)' : '(⚠️ could not auto-cancel — check TeqMobility)'}
-                    {insResult.cardUrl && <div style={{ marginTop: 4 }}><a href={insResult.cardUrl} target="_blank" rel="noreferrer">View test card →</a></div>}
-                  </div>
-                ) : (
-                  <div style={{ color: '#b91c1c' }}>❌ Still failing: {insResult.error || 'Coverage did not start.'}</div>
-                )}
-              </div>
-            )}
-          </div>
-        )}
 
       </div>
     </AdminLayout>

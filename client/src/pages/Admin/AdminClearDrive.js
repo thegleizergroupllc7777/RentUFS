@@ -19,6 +19,12 @@ const AdminClearDrive = () => {
   const [flow, setFlow] = useState('PERSONAL'); // which verification flow to test; Personal finishes in sandbox (no gig login)
   const [masterEnabled, setMasterEnabled] = useState(null); // ONE master switch: two options + verification together
   const [masterSaving, setMasterSaving] = useState(false);
+  // Insurance coverage test — moved here from Broadcast. Rare, owner-only, and it
+  // can charge RentUFS on covered states, so it lives on this low-traffic page.
+  const [insTesting, setInsTesting] = useState(false);
+  const [insResult, setInsResult] = useState(null);
+  const [insVehicles, setInsVehicles] = useState([]);
+  const [insVin, setInsVin] = useState('');
 
   const loadStatus = useCallback(async () => {
     setLoading(true); setError('');
@@ -42,7 +48,14 @@ const AdminClearDrive = () => {
     } catch (err) { /* non-blocking */ }
   }, []);
 
-  useEffect(() => { if (me) { loadStatus(); loadMaster(); } }, [me, loadStatus, loadMaster]);
+  const loadInsVehicles = useCallback(async () => {
+    try {
+      const { data } = await axios.get('/api/admin/insurance-test/vehicles');
+      setInsVehicles(data);
+    } catch (e) { /* non-blocking */ }
+  }, []);
+
+  useEffect(() => { if (me) { loadStatus(); loadMaster(); if (me.isSuperAdmin) loadInsVehicles(); } }, [me, loadStatus, loadMaster, loadInsVehicles]);
 
   const toggleMaster = async () => {
     const next = !masterEnabled;
@@ -79,6 +92,22 @@ const AdminClearDrive = () => {
     } catch (err) {
       setError(err.response?.data?.message || 'Could not check result');
     } finally { setChecking(false); }
+  };
+
+  const runInsuranceTest = async () => {
+    const picked = insVehicles.find(v => v.vin === insVin);
+    const lbl = picked ? `${picked.label} (${picked.state})` : 'the first registered vehicle';
+    if (!window.confirm(`Run an insurance coverage test on ${lbl}?\n\nUses a test driver — no reservation, no customer charged. Any coverage that starts is cancelled immediately.\n\n⚠️ If the state IS covered, coverage will SUCCEED and TeqMobility may charge RentUFS. (A non-covered state like NJ fails for free.)`)) return;
+    setInsResult(null);
+    setInsTesting(true);
+    try {
+      const { data } = await axios.post('/api/admin/insurance-test', insVin ? { vin: insVin } : {});
+      setInsResult(data);
+    } catch (e) {
+      setInsResult({ error: e.response?.data?.error || e.response?.data?.message || 'Test failed.' });
+    } finally {
+      setInsTesting(false);
+    }
   };
 
   const card = { background: '#fff', border: '1px solid #e5e7eb', borderRadius: 12, padding: '20px 22px', marginBottom: 18, maxWidth: 720 };
@@ -175,6 +204,48 @@ const AdminClearDrive = () => {
               )}
             </div>
           )}
+
+          {/* Insurance coverage test — moved here from the Broadcast page. Rare,
+              owner-only, and can charge RentUFS on covered states, so it lives on
+              this low-traffic page. Calls the same /admin/insurance-test endpoint. */}
+          <div style={card}>
+            <h3 style={{ marginTop: 0 }}>Test insurance coverage</h3>
+            <p style={{ color: '#6b7280', fontSize: '0.9rem', marginTop: 0 }}>
+              Checks TeqMobility directly with a <strong>test driver</strong> — no reservation is created and no customer is charged. Any coverage that starts is cancelled immediately.
+            </p>
+            <div style={{ background: '#fffbeb', border: '1px solid #fde68a', borderRadius: 8, padding: '10px 12px', fontSize: '0.82rem', color: '#92400e', marginBottom: 12 }}>
+              ⚠️ A non-covered state (like NJ) fails for <strong>free</strong>. If the state IS covered, coverage <strong>succeeds</strong> and TeqMobility may <strong>charge</strong> RentUFS.
+            </div>
+            <div style={{ marginBottom: 12 }}>
+              <label style={{ display: 'block', fontWeight: 600, fontSize: '0.9rem', marginBottom: 6 }}>Vehicle to test</label>
+              <select value={insVin} onChange={(e) => setInsVin(e.target.value)} style={{ padding: '9px 12px', borderRadius: 8, border: '1px solid #d1d5db', fontSize: '0.95rem', minWidth: 260 }}>
+                <option value="">First registered vehicle</option>
+                {insVehicles.map(v => (
+                  <option key={v.vin} value={v.vin}>{v.label} — {v.state}</option>
+                ))}
+              </select>
+              <p style={{ fontSize: '0.8rem', color: '#6b7280', margin: '6px 0 0' }}>
+                The state shown is what RentUFS has on file for each car. TeqMobility doesn't cover NJ — covered states (e.g. GA, TX) will charge if the test succeeds.
+              </p>
+            </div>
+            <button style={{ ...btn, opacity: insTesting ? 0.6 : 1 }} onClick={runInsuranceTest} disabled={insTesting}>
+              {insTesting ? 'Testing…' : 'Run insurance test'}
+            </button>
+            {insResult && (
+              <div style={{ marginTop: 12, fontSize: '0.9rem' }}>
+                {insResult.error ? (
+                  <div style={{ color: '#b91c1c' }}>❌ Still failing: {insResult.error}</div>
+                ) : insResult.started ? (
+                  <div style={{ color: '#065f46' }}>
+                    ✅ Coverage started successfully on {insResult.vehicle} — insurance is working! {insResult.cancelled ? '(test coverage cancelled)' : '(⚠️ could not auto-cancel — check TeqMobility)'}
+                    {insResult.cardUrl && <div style={{ marginTop: 4 }}><a href={insResult.cardUrl} target="_blank" rel="noreferrer">View test card →</a></div>}
+                  </div>
+                ) : (
+                  <div style={{ color: '#b91c1c' }}>❌ Still failing: {insResult.error || 'Coverage did not start.'}</div>
+                )}
+              </div>
+            )}
+          </div>
         </>
       )}
     </AdminLayout>
