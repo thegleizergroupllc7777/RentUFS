@@ -484,9 +484,6 @@ const AdminInsurance = () => {
               .filter((r) => r.status === 'short')
               .map((r) => ({ driver: r.driver, days: Math.abs(r.diff) }));
             const watchDays = watchRows.reduce((s, w) => s + w.days, 0);
-            const aheadTotal = teq.recon
-              .filter((r) => r.status === 'ahead')
-              .reduce((s, r) => s + Math.abs(r.diff), 0);
             // December-to-date overstay losses come from the saved running tally.
             const monthLoss = tally && typeof tally.lossDays === 'number' ? tally.lossDays : thisBillLoss;
             const allClear = thisBillLoss === 0 && watchRows.length === 0;
@@ -507,10 +504,6 @@ const AdminInsurance = () => {
                       <div style={{ fontSize: '2.4rem', fontWeight: 800, color: monthLoss > 0 ? '#f87171' : '#10b981', lineHeight: 1 }}>{monthLoss}<span style={{ fontSize: '1.1rem', fontWeight: 700, color: monthLoss > 0 ? '#fca5a5' : '#6ee7b7' }}> day{monthLoss === 1 ? '' : 's'}</span></div>
                       <div style={{ fontSize: '0.78rem', color: '#9aa1ac', fontWeight: 500, marginTop: 6 }}>overstay losses (saved)</div>
                     </div>
-                  </div>
-                  <div style={{ marginTop: 14, fontSize: '0.74rem', color: '#9aa1ac', borderTop: '1px solid #2a2a2a', paddingTop: 10 }}>
-                    Bill check: your <strong style={{ color: '#d1d5db' }}>{teq.yourTotal}</strong> vs TeqMobility <strong style={{ color: '#d1d5db' }}>{teq.teqTotal}</strong>
-                    {aheadTotal > 0 ? <span style={{ color: '#6b7280' }}> · {aheadTotal} day{aheadTotal === 1 ? '' : 's'} ahead (timing, evens out)</span> : null}
                   </div>
                 </div>
                 {/* Right: plain-English breakdown */}
