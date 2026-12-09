@@ -2446,25 +2446,24 @@ function becomeHostEmailHtml(firstName, unsubscribeUrl) {
         <!-- Hero -->
         <div style="background:#000000;padding:30px 26px 32px;text-align:center;">
           <img src="https://app.rentufs.com/rentufs-logo-white.png" alt="RentUFS" height="36" style="height:36px;width:auto;display:block;margin:0 auto 22px;border:0;">
-          <h1 style="color:#ffffff;font-size:30px;line-height:1.18;font-weight:800;margin:0 0 10px;">Your car. Your money. <span style="color:#00FF66;">100% of it.</span> 🚗</h1>
-          <p style="color:#c9ced6;font-size:14px;margin:0;">Peer-to-peer car sharing — with 0% commission, always.</p>
+          <h1 style="color:#ffffff;font-size:30px;line-height:1.18;font-weight:800;margin:0 0 10px;">Your car. Your money. <span style="color:#00FF66;">100% commission-free.</span> 🚗</h1>
+          <p style="color:#c9ced6;font-size:14px;margin:0;">Peer-to-peer car sharing — earn from the car you already own.</p>
         </div>
         <!-- Green stat bar -->
-        <div style="background:#00FF66;text-align:center;padding:16px;">
-          <div style="font-size:21px;color:#042f1f;font-weight:900;">0% commission — you keep every dollar</div>
-          <div style="font-size:12.5px;color:#064e3b;font-weight:700;">Most platforms take a cut. We take nothing.</div>
+        <div style="background:#00FF66;text-align:center;padding:18px 16px;">
+          <div style="font-size:19px;color:#042f1f;font-weight:900;">Never a percentage &mdash; <em>just a flat low booking fee.</em></div>
         </div>
         <!-- Body -->
         <div style="background:#ffffff;padding:28px;color:#333333;font-size:15px;line-height:1.7;">
           <p style="margin:0 0 20px;text-align:center;">${greeting} that car sitting in your driveway could be earning you money right now. RentUFS connects it with <strong>verified, insured renters</strong> — you stay in full control.</p>
           <div style="text-align:center;margin:0 0 22px;padding:20px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;">
             <div style="font-size:44px;font-weight:900;color:#10b981;line-height:1;">100%</div>
-            <div style="font-size:13px;color:#166534;font-weight:800;margin-top:6px;letter-spacing:0.3px;">OF THE EARNINGS STAY YOURS &mdash; $0 COMMISSION</div>
+            <div style="font-size:13px;color:#166534;font-weight:800;margin-top:6px;letter-spacing:0.3px;">COMMISSION-FREE &mdash; WE NEVER TAKE A PERCENTAGE</div>
           </div>
           <div style="text-align:center;margin:0 0 20px;">
             ${chip('You set the price')}${chip('Insured trips')}${chip('No monthly fees')}${chip('List in minutes')}
           </div>
-          <p style="margin:0 0 6px;text-align:center;color:#555555;font-size:14px;">Verified renters. Full control. Real income from a car you already own.</p>
+          <p style="margin:0 0 6px;text-align:center;color:#555555;font-size:14px;">Verified renters. Full control. Real income on your schedule.</p>
           <p style="text-align:center;margin:22px 0 4px;">
             <a href="https://rentufs.com/host-guide" style="display:inline-block;background:#00FF66;color:#042f1f;font-weight:900;font-size:16px;padding:16px 46px;border-radius:8px;text-decoration:none;">See how it works &rarr;</a>
           </p>
