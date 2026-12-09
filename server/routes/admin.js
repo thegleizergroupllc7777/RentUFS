@@ -2806,6 +2806,7 @@ router.post('/broadcast', adminAuth, async (req, res) => {
             await sendEmail({
               to: email,
               subject: emailSubject,
+              tracking: true, // marketing broadcast — enable open/click tracking
               html: isPreDesigned
                 ? preDesignedHtml('', unsubscribeUrl)
                 : broadcastEmailHtml(personalizeBroadcast(message, {}), unsubscribeUrl)
@@ -2864,6 +2865,7 @@ router.post('/broadcast', adminAuth, async (req, res) => {
             await sendEmail({
               to: u.email,
               subject: emailSubject,
+              tracking: true, // marketing broadcast — enable open/click tracking
               html: isPreDesigned
                 ? preDesignedHtml(u.firstName, unsubscribeUrl)
                 : broadcastEmailHtml(personalizeBroadcast(message, u), unsubscribeUrl)
