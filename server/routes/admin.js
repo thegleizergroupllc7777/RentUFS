@@ -2491,35 +2491,45 @@ function listYourCarEmailHtml(firstName, unsubscribeUrl) {
   return `<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"></head>
   <body style="margin:0;padding:0;background:#eef0f2;font-family:Arial,Helvetica,sans-serif;">
     <div style="max-width:600px;margin:0 auto;padding:20px;">
-      <div style="border:3px solid #00FF66;border-radius:8px;overflow:hidden;">
-        <div style="background:#000000;padding:26px 20px 10px;text-align:center;">
-          <span style="display:inline-block;"><img src="https://app.rentufs.com/rentufs-logo-white.png" alt="RentUFS" height="36" style="height:36px;width:auto;display:block;border:0;"></span>
+      <div style="border:3px solid #00FF66;border-radius:10px;overflow:hidden;">
+        <div style="background:#07271a;background-image:linear-gradient(135deg,#0b3b26,#05140d);padding:26px 24px 24px;text-align:center;">
+          <img src="https://app.rentufs.com/rentufs-logo-white.png" alt="RentUFS" height="32" style="height:32px;width:auto;display:block;margin:0 auto 14px;border:0;">
+          <span style="display:inline-block;background:#04241a;color:#eafff4;font-weight:800;font-size:12px;letter-spacing:1px;padding:7px 15px;border-radius:20px;text-transform:uppercase;">&#9733; Finish your listing &#9733;</span>
+          <h1 style="color:#ffffff;font-size:26px;line-height:1.16;font-weight:800;margin:14px 0 0;">There's money in your <span style="color:#baffd8;">driveway.</span></h1>
+          <p style="color:#d8ffe9;font-size:14px;margin:10px 0 0;">You're signed up &mdash; list your car and start earning.</p>
+          <div style="margin:16px 0 0;">
+            <span style="display:inline-block;background:#0c3b26;color:#00FF66;font-size:12px;font-weight:800;padding:7px 12px;border-radius:16px;vertical-align:middle;">&#9989; Signed up</span>
+            <span style="display:inline-block;color:#4b5563;font-weight:800;padding:0 4px;vertical-align:middle;">&rarr;</span>
+            <span style="display:inline-block;background:#00FF66;color:#042f1f;font-size:12px;font-weight:800;padding:7px 12px;border-radius:16px;vertical-align:middle;">&#128663; List your car</span>
+            <span style="display:inline-block;color:#4b5563;font-weight:800;padding:0 4px;vertical-align:middle;">&rarr;</span>
+            <span style="display:inline-block;background:#1a1a1a;color:#9ca3af;font-size:12px;font-weight:800;padding:7px 12px;border-radius:16px;vertical-align:middle;">&#128176; Earn</span>
+          </div>
         </div>
-        <div style="background:#000000;padding:0 20px 22px;text-align:center;">
-          <span style="display:inline-block;background:#00FF66;color:#000000;font-weight:800;font-size:17px;letter-spacing:1px;padding:12px 28px;border-radius:26px;">🚗 YOUR CAR IS READY TO EARN</span>
+        <div style="background:#00FF66;text-align:center;padding:14px 16px;">
+          <span style="display:block;font-size:17px;color:#042f1f;font-weight:900;">Turn idle time into income.</span>
+          <span style="font-size:12.5px;color:#064e3b;font-weight:700;">List in under 2 minutes &mdash; then sit back and earn.</span>
         </div>
-        <div style="background:#f9fafb;padding:30px 28px;color:#333333;font-size:15px;line-height:1.7;">
-          <p style="margin:0 0 14px;font-size:1.35rem;font-weight:bold;color:#111827;">Get your car out of the driveway and earning 💸</p>
+        <div style="background:#f9fafb;padding:28px;color:#333333;font-size:15px;line-height:1.7;">
           <p style="margin:0 0 14px;">${greeting}</p>
-          <p style="margin:0 0 16px;">Your car could be <strong>making you money</strong> instead of sitting in the driveway! You've already signed up as a RentUFS host — the last step is getting it <strong>listed and rolling</strong>. Here's a quick 2-minute walkthrough:</p>
+          <p style="margin:0 0 18px;">You've already signed up as a RentUFS host &mdash; nice work. The only thing standing between your car and <strong>real income</strong> is a quick listing. Here's a 2-minute walkthrough &#128071;</p>
           <a href="https://youtu.be/E94Lx7iVxpo" style="text-decoration:none;display:block;margin:0 0 22px;">
             <div style="position:relative;background:#000;border-radius:12px;overflow:hidden;border:2px solid #00FF66;">
               <img src="https://img.youtube.com/vi/E94Lx7iVxpo/hqdefault.jpg" alt="How to Host Your Car on RentUFS" width="540" style="display:block;width:100%;height:auto;opacity:0.82;border:0;">
               <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:80px;height:80px;background:#00FF66;border-radius:50%;">
                 <div style="position:absolute;top:50%;left:55%;transform:translate(-50%,-50%);width:0;height:0;border-top:19px solid transparent;border-bottom:19px solid transparent;border-left:30px solid #000;"></div>
               </div>
-              <div style="position:absolute;bottom:10px;left:0;right:0;text-align:center;color:#fff;font-weight:bold;font-size:14px;text-shadow:0 1px 5px rgba(0,0,0,0.9);">▶ How to Host Your Car — 2:29</div>
+              <div style="position:absolute;bottom:10px;left:0;right:0;text-align:center;color:#fff;font-weight:bold;font-size:14px;text-shadow:0 1px 5px rgba(0,0,0,0.9);">&#9654; How to Host Your Car — 2:29</div>
             </div>
           </a>
-          <p style="margin:0 0 8px;font-weight:bold;color:#111827;">A few reasons hosts love it:</p>
-          <ul style="margin:0 0 18px;padding-left:20px;">
-            <li style="margin-bottom:6px;">🛡️ Every rental is <strong>backed by RentUFS insurance protection</strong></li>
-            <li style="margin-bottom:6px;">🛣️ <strong>Tolls are handled automatically</strong> — renters pay their own, and you're reimbursed</li>
-            <li style="margin-bottom:6px;">📱 <strong>Manage everything</strong> from your Host Dashboard</li>
-          </ul>
-          <p style="margin:0 0 6px;">Listing takes just a few minutes — add your car's details and a few photos, and you're open for bookings.</p>
-          <p style="text-align:center;margin:24px 0;">
-            <a href="${clientUrl}/host/add-vehicle" style="display:inline-block;background:#10b981;color:#ffffff;padding:14px 34px;text-decoration:none;border-radius:6px;font-weight:bold;font-size:16px;">List Your Car &rarr;</a>
+          <div style="text-align:center;margin:0 0 18px;">
+            <span style="display:inline-block;background:#111111;color:#ffffff;font-size:12.5px;font-weight:700;padding:10px 15px;border-radius:22px;margin:5px;">&#128663; Vehicle inventory</span>
+            <span style="display:inline-block;background:#111111;color:#ffffff;font-size:12.5px;font-weight:700;padding:10px 15px;border-radius:22px;margin:5px;">&#128737;&#65039; Insured every trip</span><br>
+            <span style="display:inline-block;background:#111111;color:#ffffff;font-size:12.5px;font-weight:700;padding:10px 15px;border-radius:22px;margin:5px;">&#128739;&#65039; Tolls handled</span>
+            <span style="display:inline-block;background:#111111;color:#ffffff;font-size:12.5px;font-weight:700;padding:10px 15px;border-radius:22px;margin:5px;">&#128181; Weekly payouts</span>
+          </div>
+          <p style="margin:0 0 6px;text-align:center;color:#555555;font-size:14px;">Add your car's details and a few photos &mdash; and you're open for bookings.</p>
+          <p style="text-align:center;margin:22px 0 4px;">
+            <a href="${clientUrl}/host/add-vehicle" style="display:inline-block;background:#00FF66;color:#042f1f;padding:16px 40px;text-decoration:none;border-radius:8px;font-weight:900;font-size:16px;">List Your Car &rarr;</a>
           </p>
           <p style="margin:18px 0 0;text-align:center;color:#6b7280;font-size:13.5px;line-height:1.6;">Questions or need a hand? Just reply to this email, call or text <a href="tel:+13187368837" style="color:#10b981;font-weight:bold;text-decoration:none;">318-RENT-UFS</a>, or email <a href="mailto:support@rentufs.com" style="color:#10b981;text-decoration:none;">support@rentufs.com</a>.<br><strong style="color:#111827;">&mdash; The RentUFS Team</strong></p>
         </div>
