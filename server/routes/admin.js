@@ -2521,8 +2521,7 @@ function listYourCarEmailHtml(firstName, unsubscribeUrl) {
           <p style="text-align:center;margin:24px 0;">
             <a href="${clientUrl}/host/add-vehicle" style="display:inline-block;background:#10b981;color:#ffffff;padding:14px 34px;text-decoration:none;border-radius:6px;font-weight:bold;font-size:16px;">List Your Car &rarr;</a>
           </p>
-          <p style="margin:0;">Questions or need a hand? Just reply to this email, or call/text us at <a href="tel:+13187368837" style="color:#10b981;font-weight:bold;">318-RENT-UFS</a> — we've got you.</p>
-          <p style="margin:16px 0 0;">Let's get you rolling,<br>The RentUFS Team</p>
+          <p style="margin:18px 0 0;text-align:center;color:#6b7280;font-size:13.5px;line-height:1.6;">Questions or need a hand? Just reply to this email, call or text <a href="tel:+13187368837" style="color:#10b981;font-weight:bold;text-decoration:none;">318-RENT-UFS</a>, or email <a href="mailto:support@rentufs.com" style="color:#10b981;text-decoration:none;">support@rentufs.com</a>.<br><strong style="color:#111827;">&mdash; The RentUFS Team</strong></p>
         </div>
         <div style="background:#00FF66;text-align:center;color:#000000;padding:20px;font-size:12px;line-height:1.6;">
           &copy; ${new Date().getFullYear()} RentUFS. All rights reserved.<br>
