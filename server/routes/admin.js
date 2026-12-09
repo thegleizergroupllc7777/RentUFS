@@ -2492,7 +2492,7 @@ function listYourCarEmailHtml(firstName, unsubscribeUrl) {
   <body style="margin:0;padding:0;background:#eef0f2;font-family:Arial,Helvetica,sans-serif;">
     <div style="max-width:600px;margin:0 auto;padding:20px;">
       <div style="border:3px solid #00FF66;border-radius:10px;overflow:hidden;">
-        <div style="background:#07271a;background-image:linear-gradient(135deg,#0b3b26,#05140d);padding:26px 24px 24px;text-align:center;">
+        <div style="background:#07271a;background-image:repeating-linear-gradient(115deg,rgba(255,255,255,0.045) 0,rgba(255,255,255,0.045) 2px,transparent 2px,transparent 22px),radial-gradient(circle at 30% 20%,rgba(0,255,102,0.18),transparent 55%),linear-gradient(135deg,#0b3b26,#05140d);padding:26px 24px 24px;text-align:center;">
           <img src="https://app.rentufs.com/rentufs-logo-white.png" alt="RentUFS" height="32" style="height:32px;width:auto;display:block;margin:0 auto 14px;border:0;">
           <span style="display:inline-block;background:#04241a;color:#eafff4;font-weight:800;font-size:12px;letter-spacing:1px;padding:7px 15px;border-radius:20px;text-transform:uppercase;">&#9733; Finish your listing &#9733;</span>
           <h1 style="color:#ffffff;font-size:26px;line-height:1.16;font-weight:800;margin:14px 0 0;">There's money in your <span style="color:#baffd8;">driveway.</span></h1>
@@ -2781,7 +2781,7 @@ router.post('/broadcast', adminAuth, async (req, res) => {
     const emailSubject = (subject && subject.trim())
       ? subject.trim()
       : (isJulyFourth ? 'Happy 4th of July from RentUFS! 🇺🇸'
-        : isListCar ? 'Get your car out of the driveway and earning 🚗💸'
+        : isListCar ? 'Your car\'s ready to earn — finish your listing 🚗'
         : isHostVideo ? '🎥 How to host your car on RentUFS (2-min guide)'
         : isGrabKeys ? '🔑 Grab the keys — your next ride is waiting 🚗💨'
         : isGpsLeaders ? '🛰️ Protect your car — GPS Leaders, $129 with no monthly fee'
@@ -3024,7 +3024,7 @@ router.post('/email-test', adminAuth, async (req, res) => {
       case 'list_car':
         result = await sendEmail({
           to,
-          subject: 'Get your car out of the driveway and earning 🚗💸',
+          subject: 'Your car\'s ready to earn — finish your listing 🚗',
           html: listYourCarEmailHtml('', null)
         });
         break;
