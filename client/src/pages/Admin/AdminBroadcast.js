@@ -174,6 +174,11 @@ const AdminBroadcast = () => {
     try {
       const { data } = await axios.post('/api/admin/broadcast', { channel, audience, subject, message, recipients, design });
       setResult(data.results);
+      // Clear the input boxes after a successful send so the next broadcast
+      // starts fresh. Keeps channel / audience / design selections intact.
+      setRecipients('');
+      setSubject('');
+      setMessage('');
     } catch (e) {
       setError(e.response?.data?.message || 'Failed to send. Please try again.');
     } finally {
