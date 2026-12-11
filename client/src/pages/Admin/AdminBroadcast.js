@@ -322,6 +322,17 @@ const AdminBroadcast = () => {
                 onChange={(e) => setSubject(e.target.value)}
                 placeholder={isPreDesigned ? 'Leave blank for the default subject' : 'e.g., A special offer just for you 🎉'}
               />
+              {isPreDesigned ? (
+                <div style={{ display: 'flex', gap: 8, alignItems: 'flex-start', marginTop: 8, fontSize: 13, fontStyle: 'italic', color: '#047857', lineHeight: 1.5 }}>
+                  <span style={{ fontStyle: 'normal', flexShrink: 0 }}>✅</span>
+                  <span>This template already includes its own subject — you can leave this blank. Only type here if you want to override it.</span>
+                </div>
+              ) : (
+                <div style={{ display: 'flex', gap: 8, alignItems: 'flex-start', marginTop: 8, fontSize: 13, fontStyle: 'italic', color: '#6b7280', lineHeight: 1.5 }}>
+                  <span style={{ fontStyle: 'normal', flexShrink: 0 }}>✍️</span>
+                  <span>Add a subject for your message.</span>
+                </div>
+              )}
             </div>
           )}
 
