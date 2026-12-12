@@ -3288,4 +3288,98 @@ router.get('/fleet-vin-report', adminAuth, async (req, res) => {
   }
 });
 
+// ============================================================================
+// Account & Retention — admin-reviewed account deletion (archive model)
+// ----------------------------------------------------------------------------
+// Owner-only. These endpoints let an admin review users who have REQUESTED
+// account deletion and either Approve (archive the record — kept, read-only,
+// greyed out, NEVER erased) or Cancel (reactivate the account). They only act
+// on users who have already requested deletion, so until the user-facing
+// request flow is enabled there is simply nothing in the list. Nothing here
+// touches bookings, payments, insurance, tolls or any external API.
+// ============================================================================
+
+// GET /api/admin/pending-deletions — list users awaiting deletion review.
+router.get('/pending-deletions', adminAuth, async (req, res) => {
+  if (!isSuperAdmin(req.user)) return res.status(403).json({ message: 'Owner access required.' });
+  try {
+    const users = await User.find({
+      'pendingDeletion.requested': true,
+      accountStatus: { $ne: 'archived' }
+    })
+      .select('firstName lastName email phone userType accountStatus createdAt pendingDeletion')
+      .sort({ 'pendingDeletion.requestedAt': 1 })
+      .lean();
+
+    const pending = users.map((u) => ({
+      _id: u._id,
+      firstName: u.firstName || '',
+      lastName: u.lastName || '',
+      email: u.email || '',
+      phone: u.phone || '',
+      userType: u.userType || '',
+      accountStatus: u.accountStatus || 'active',
+      createdAt: u.createdAt,
+      requestedAt: u.pendingDeletion && u.pendingDeletion.requestedAt,
+      reason: (u.pendingDeletion && u.pendingDeletion.reason) || ''
+    }));
+
+    res.json({ count: pending.length, pending });
+  } catch (err) {
+    console.error('❌ pending-deletions list error:', err.message);
+    res.status(500).json({ message: 'Failed to load pending deletions', error: err.message });
+  }
+});
+
+// POST /api/admin/pending-deletions/:id/approve — archive the account.
+// Archive = keep the record (read-only, greyed out) so past bookings, rental
+// agreements and license snapshots remain available. The record is NEVER
+// erased. (Goodbye email is wired in a later step.)
+router.post('/pending-deletions/:id/approve', adminAuth, async (req, res) => {
+  if (!isSuperAdmin(req.user)) return res.status(403).json({ message: 'Owner access required.' });
+  try {
+    const user = await User.findById(req.params.id);
+    if (!user) return res.status(404).json({ message: 'User not found.' });
+    if (!user.pendingDeletion || !user.pendingDeletion.requested) {
+      return res.status(400).json({ message: 'This user has not requested deletion.' });
+    }
+
+    user.accountStatus = 'archived';
+    user.archivedAt = new Date();
+    user.archivedBy = req.user._id;
+    user.pendingDeletion.requested = false; // request has been processed
+    await user.save();
+
+    console.log(`🗄️ Account archived by admin: ${user.email} (${user._id})`);
+    res.json({ message: 'Account archived.', _id: user._id, accountStatus: user.accountStatus });
+  } catch (err) {
+    console.error('❌ pending-deletion approve error:', err.message);
+    res.status(500).json({ message: 'Failed to archive account', error: err.message });
+  }
+});
+
+// POST /api/admin/pending-deletions/:id/cancel — reactivate the account,
+// clearing the deletion request (user changed their mind, or admin declines).
+router.post('/pending-deletions/:id/cancel', adminAuth, async (req, res) => {
+  if (!isSuperAdmin(req.user)) return res.status(403).json({ message: 'Owner access required.' });
+  try {
+    const user = await User.findById(req.params.id);
+    if (!user) return res.status(404).json({ message: 'User not found.' });
+    if (!user.pendingDeletion || !user.pendingDeletion.requested) {
+      return res.status(400).json({ message: 'This user has no pending deletion request.' });
+    }
+
+    user.accountStatus = 'active';
+    user.deactivatedAt = undefined;
+    user.pendingDeletion.requested = false;
+    await user.save();
+
+    console.log(`↩️ Deletion request cancelled by admin, account reactivated: ${user.email} (${user._id})`);
+    res.json({ message: 'Deletion request cancelled. Account reactivated.', _id: user._id, accountStatus: user.accountStatus });
+  } catch (err) {
+    console.error('❌ pending-deletion cancel error:', err.message);
+    res.status(500).json({ message: 'Failed to cancel deletion request', error: err.message });
+  }
+});
+
 module.exports = router;
