@@ -31,12 +31,13 @@ router.get('/:bookingId', auth, async (req, res) => {
       return res.status(403).json({ message: 'Unauthorized' });
     }
 
-    // Record-keeping: once a reservation is CLOSED (completed/cancelled), serve the
-    // FROZEN identity snapshot instead of the live profile, so the record is
-    // delete-proof. While the reservation is active/ongoing it stays live (below).
-    const isClosed = ['completed', 'cancelled'].includes(booking.status);
+    // Record-keeping: once the renter's identity has been frozen (captured at
+    // signing), serve the FROZEN snapshot instead of the live profile — so the
+    // identity on the agreement never changes mid-trip and is delete-proof. Trip
+    // details (extensions, inspections, dates, tolls, status) stay live because
+    // only the `driver` object is swapped; the rest of the booking is untouched.
     const snap = booking.renterSnapshot;
-    if (isClosed && snap && snap.capturedAt) {
+    if (snap && snap.capturedAt) {
       const payload = booking.toObject();
       payload.driver = snapshotToDriverShape(snap, booking.driver && booking.driver._id);
       payload.renterSnapshotFrozen = true;
