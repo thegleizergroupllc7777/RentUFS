@@ -2,6 +2,7 @@ const express = require('express');
 const Booking = require('../models/Booking');
 const User = require('../models/User');
 const auth = require('../middleware/auth');
+const { captureRenterSnapshot, snapshotToDriverShape } = require('../utils/renterSnapshot');
 
 const router = express.Router();
 
@@ -20,10 +21,26 @@ router.get('/:bookingId', auth, async (req, res) => {
     // Only driver or host can view agreement — plus platform admins (read-only),
     // so the admin booking page can pull up the full living contract. This does
     // not affect signing, which remains locked to the renter below.
+    // Null-safe: if the driver later deleted their account, booking.driver is null —
+    // the frozen snapshot below is exactly what keeps this record viewable.
     const userId = req.user._id.toString();
     const isAdmin = req.user.role === 'admin';
-    if (!isAdmin && booking.driver._id.toString() !== userId && booking.host._id.toString() !== userId) {
+    const driverIdStr = booking.driver && booking.driver._id ? booking.driver._id.toString() : null;
+    const hostIdStr = booking.host && booking.host._id ? booking.host._id.toString() : null;
+    if (!isAdmin && driverIdStr !== userId && hostIdStr !== userId) {
       return res.status(403).json({ message: 'Unauthorized' });
+    }
+
+    // Record-keeping: once a reservation is CLOSED (completed/cancelled), serve the
+    // FROZEN identity snapshot instead of the live profile, so the record is
+    // delete-proof. While the reservation is active/ongoing it stays live (below).
+    const isClosed = ['completed', 'cancelled'].includes(booking.status);
+    const snap = booking.renterSnapshot;
+    if (isClosed && snap && snap.capturedAt) {
+      const payload = booking.toObject();
+      payload.driver = snapshotToDriverShape(snap, booking.driver && booking.driver._id);
+      payload.renterSnapshotFrozen = true;
+      return res.json(payload);
     }
 
     res.json(booking);
@@ -73,6 +90,10 @@ router.post('/:bookingId/sign', auth, async (req, res) => {
       signatureImage: signatureImage,
       amendments: []
     };
+
+    // Record-keeping: freeze a baseline copy of the renter's identity at signing.
+    // Best-effort — never blocks signing (see utils/renterSnapshot.js).
+    await captureRenterSnapshot(booking, 'signing');
 
     await booking.save();
 

@@ -320,6 +320,34 @@ const bookingSchema = new mongoose.Schema({
       acknowledgedAt: { type: Date, default: Date.now }
     }]
   },
+  // Renter identity snapshot — a frozen copy of the renter's identity captured at
+  // signing and refreshed at close, for permanent record-keeping (see
+  // utils/renterSnapshot.js). Additive & optional: nothing reads it unless it
+  // exists, so it changes no existing behavior.
+  renterSnapshot: {
+    capturedAt: { type: Date },
+    trigger: { type: String }, // 'signing' | 'close' | 'backfill'
+    firstName: { type: String },
+    lastName: { type: String },
+    email: { type: String },
+    phone: { type: String },
+    dateOfBirth: { type: Date },
+    address: {
+      street: { type: String },
+      apt: { type: String },
+      city: { type: String },
+      state: { type: String },
+      zipCode: { type: String }
+    },
+    driverLicense: {
+      licenseNumber: { type: String },
+      state: { type: String },
+      expirationDate: { type: Date },
+      licenseImage: { type: String },
+      verificationSelfie: { type: String },
+      verified: { type: Boolean }
+    }
+  },
   // TollSpot toll monitoring
   tollspot: {
     monitorId: { type: Number, default: null },       // TollSpot monitor request ID
