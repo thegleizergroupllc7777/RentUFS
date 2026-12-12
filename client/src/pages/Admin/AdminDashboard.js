@@ -44,6 +44,63 @@ const StatCard = ({ label, value, sublabel, to, alert }) => {
 const formatCurrency = (n) =>
   new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(n || 0);
 
+// ── ONE-TIME maintenance card: freeze renter-identity snapshots onto existing
+// reservations. Self-contained so it's easy to remove once the backfill is done.
+const BackfillCard = () => {
+  const [step, setStep] = useState('idle'); // idle | previewed | running | done
+  const [count, setCount] = useState(null);
+  const [result, setResult] = useState(null);
+  const [err, setErr] = useState('');
+
+  const btnStyle = {
+    background: '#10b981', color: '#fff', fontWeight: 700, fontSize: 14,
+    padding: '10px 20px', borderRadius: 8, border: 'none', cursor: 'pointer'
+  };
+
+  const preview = async () => {
+    setErr('');
+    try {
+      const { data } = await axios.post('/api/agreements/backfill-snapshots', { dryRun: true });
+      setCount(data.toFreeze);
+      setStep('previewed');
+    } catch (e) { setErr(e.response?.data?.message || 'Failed to check.'); }
+  };
+
+  const run = async () => {
+    setErr(''); setStep('running');
+    try {
+      const { data } = await axios.post('/api/agreements/backfill-snapshots', {});
+      setResult(data);
+      setStep('done');
+    } catch (e) { setErr(e.response?.data?.message || 'Backfill failed.'); setStep('previewed'); }
+  };
+
+  return (
+    <div style={{ border: '2px solid #10b981', borderRadius: 10, padding: '16px 18px', marginBottom: 20, background: '#f0fdf4' }}>
+      <div style={{ fontWeight: 800, color: '#065f46', marginBottom: 4 }}>🧊 One-time: Freeze existing reservations</div>
+      <div style={{ color: '#374151', fontSize: 14, marginBottom: 12 }}>
+        Locks a permanent copy of each renter's ID onto every existing reservation (new ones freeze automatically). Run once — it's safe and only adds data.
+      </div>
+      {err && <div style={{ color: '#b91c1c', marginBottom: 8 }}>{err}</div>}
+      {step === 'idle' && (
+        <button onClick={preview} style={btnStyle}>Check how many</button>
+      )}
+      {step === 'previewed' && (
+        <div>
+          <div style={{ marginBottom: 10, color: '#111827' }}>
+            This will freeze <strong>{count}</strong> existing reservation(s). Nothing has changed yet.
+          </div>
+          <button onClick={run} style={btnStyle}>Freeze them now</button>
+        </div>
+      )}
+      {step === 'running' && <div style={{ color: '#065f46' }}>Freezing… please wait.</div>}
+      {step === 'done' && result && (
+        <div style={{ color: '#065f46', fontWeight: 600 }}>✅ {result.message}</div>
+      )}
+    </div>
+  );
+};
+
 const AdminDashboard = () => {
   const { user: me } = useAuth();
   const [stats, setStats] = useState(null);
@@ -65,6 +122,7 @@ const AdminDashboard = () => {
 
   return (
     <AdminLayout title="Admin Dashboard" subtitle="Overview of platform activity" onRefresh={load}>
+      <BackfillCard />
       {error && <div className="admin-error">{error}</div>}
       {loading && <div className="admin-empty">Loading...</div>}
       {stats && (
