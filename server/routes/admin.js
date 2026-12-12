@@ -2566,13 +2566,10 @@ function hostVideoEmailHtml(firstName, unsubscribeUrl) {
         <div style="background:#f9fafb;padding:30px 28px;color:#333333;font-size:15px;line-height:1.7;">
           <p style="margin:0 0 14px;font-size:1.35rem;font-weight:bold;color:#111827;">See how to start earning in under 3 minutes</p>
           <p style="margin:0 0 14px;">${greeting}</p>
-          <p style="margin:0 0 18px;">New to hosting? We put together a quick video that walks you through exactly how to list your car and start earning on RentUFS — <strong>zero commission, 100% yours.</strong></p>
+          <p style="margin:0 0 18px;">New to hosting? We put together a quick video that walks you through exactly how to list your car and start earning on RentUFS — <strong>100% commission-free, just a flat low booking fee.</strong></p>
           <a href="${videoUrl}" style="text-decoration:none;display:block;margin:0 0 22px;">
-            <div style="position:relative;background:#000;border-radius:10px;overflow:hidden;border:2px solid #00FF66;">
-              <img src="${thumb}" alt="How to Host Your Car on RentUFS" width="540" style="display:block;width:100%;height:auto;opacity:0.8;">
-              <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:74px;height:74px;background:#00FF66;border-radius:50%;">
-                <div style="position:absolute;top:50%;left:54%;transform:translate(-50%,-50%);width:0;height:0;border-top:17px solid transparent;border-bottom:17px solid transparent;border-left:28px solid #000;"></div>
-              </div>
+            <div style="background:#000;border-radius:10px;overflow:hidden;border:2px solid #00FF66;">
+              <img src="${thumb}" alt="How to Host Your Car on RentUFS" width="540" style="display:block;width:100%;height:auto;">
             </div>
           </a>
           <p style="margin:0 0 8px;font-weight:bold;color:#111827;">A few reasons hosts love it:</p>
@@ -2765,7 +2762,7 @@ router.post('/broadcast', adminAuth, async (req, res) => {
       : becomeHostEmailHtml(fn, unsub);
     // The "How to Host" video template is the only pre-designed email that also
     // sends by SMS — a short text with the video link.
-    const videoSmsBody = (fn) => `Hey ${fn || 'there'}, here's how to start earning on RentUFS in under 3 min (zero commission): https://youtu.be/E94Lx7iVxpo`;
+    const videoSmsBody = (fn) => `Hey ${fn || 'there'}, here's how to start earning on RentUFS in under 3 min (commission-free — low flat fee): https://youtu.be/E94Lx7iVxpo`;
     if (!isPreDesigned && (!message || !message.trim())) {
       return res.status(400).json({ message: 'Message is required.' });
     }
