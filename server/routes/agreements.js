@@ -6,6 +6,52 @@ const { captureRenterSnapshot, snapshotToDriverShape } = require('../utils/rente
 
 const router = express.Router();
 
+// ─────────────────────────────────────────────────────────────────────────────
+// ONE-TIME maintenance: freeze renter-identity snapshots onto EXISTING bookings
+// that don't have one yet (admin-only). This is a throwaway tool — it is removed
+// once the one-time backfill has been run.
+//
+// SAFE: only fills bookings that have NO snapshot yet (never overwrites), skips
+// bookings whose driver is already gone, and never deletes anything. Pass
+// { dryRun: true } to get a count with zero writes.
+// ─────────────────────────────────────────────────────────────────────────────
+router.post('/backfill-snapshots', auth, async (req, res) => {
+  try {
+    if (!req.user || req.user.role !== 'admin') {
+      return res.status(403).json({ message: 'Admin only.' });
+    }
+    const dryRun = !!(req.body && req.body.dryRun);
+    const filter = {
+      driver: { $ne: null },
+      $or: [
+        { renterSnapshot: { $exists: false } },
+        { 'renterSnapshot.capturedAt': { $exists: false } }
+      ]
+    };
+    const toFreeze = await Booking.countDocuments(filter);
+    if (dryRun) {
+      return res.json({ dryRun: true, toFreeze, message: `This will freeze ${toFreeze} existing reservation(s).` });
+    }
+    let captured = 0, skipped = 0, processed = 0;
+    const cursor = Booking.find(filter).cursor();
+    for (let b = await cursor.next(); b != null; b = await cursor.next()) {
+      processed++;
+      const ok = await captureRenterSnapshot(b, 'backfill');
+      if (!ok) { skipped++; continue; }
+      await b.save();
+      captured++;
+    }
+    console.log(`🧊 Snapshot backfill: froze ${captured}, skipped ${skipped} of ${processed}`);
+    res.json({
+      dryRun: false, processed, captured, skipped,
+      message: `Froze ${captured} reservation(s).${skipped ? ` ${skipped} skipped (driver already deleted).` : ''}`
+    });
+  } catch (error) {
+    console.error('❌ Snapshot backfill failed:', error);
+    res.status(500).json({ message: 'Server error', error: error.message });
+  }
+});
+
 // Get agreement data for a booking
 router.get('/:bookingId', auth, async (req, res) => {
   try {
