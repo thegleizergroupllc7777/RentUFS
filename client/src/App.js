@@ -61,6 +61,7 @@ import AdminCommissions from './pages/Admin/AdminCommissions';
 import AdminLateReturns from './pages/Admin/AdminLateReturns';
 import AdminClearDrive from './pages/Admin/AdminClearDrive';
 import AdminFleetValue from './pages/Admin/AdminFleetValue';
+import AdminAccountRetention from './pages/Admin/AdminAccountRetention';
 
 import './App.css';
 
@@ -284,6 +285,10 @@ function App() {
             <Route
               path="/admin/fleet-value"
               element={<AdminRoute><AdminFleetValue /></AdminRoute>}
+            />
+            <Route
+              path="/admin/account-retention"
+              element={<AdminRoute><AdminAccountRetention /></AdminRoute>}
             />
 
             <Route path="*" element={<Navigate to="/marketplace" />} />

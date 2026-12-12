@@ -34,6 +34,7 @@ const AdminLayout = ({ title, subtitle, children, onRefresh }) => {
           {me?.isSuperAdmin && <NavLink to="/admin/insurance">Insurance</NavLink>}
           {me?.isSuperAdmin && <NavLink to="/admin/cleardrive">ClearDrive</NavLink>}
           {me?.isSuperAdmin && <NavLink to="/admin/fleet-value">Fleet Value</NavLink>}
+          {me?.isSuperAdmin && <NavLink to="/admin/account-retention">Account &amp; Retention</NavLink>}
         </nav>
         {children}
       </div>
