@@ -80,11 +80,33 @@ const userSchema = new mongoose.Schema({
   },
   accountStatus: {
     type: String,
-    enum: ['active', 'deactivated'],
+    // 'archived' = account was deleted at the user's request but the record is
+    // intentionally KEPT (greyed out, read-only) so past bookings, rental
+    // agreements and license snapshots remain available for legal/insurance.
+    enum: ['active', 'deactivated', 'archived'],
     default: 'active'
   },
   deactivatedAt: {
     type: Date
+  },
+  // Delayed account deletion (admin-reviewed). When a user requests deletion we
+  // do NOT erase anything — we flag it here and pause the account, so an admin
+  // can review (catch unpaid balances / open incidents) before archiving the
+  // record. Additive & optional: default is "not requested", so nothing changes
+  // for existing users.
+  pendingDeletion: {
+    requested: { type: Boolean, default: false },
+    requestedAt: { type: Date },
+    reason: { type: String }
+  },
+  // Audit trail for when an admin finalizes (archives) a deletion request.
+  // Purely informational — the record itself is retained, never removed.
+  archivedAt: {
+    type: Date
+  },
+  archivedBy: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'User'
   },
   // Last time this user was active on the site (set by a lightweight heartbeat
   // ping while they're logged in). Admin-only display so staff can see who's
