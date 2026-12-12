@@ -473,81 +473,42 @@ const sendBookingConfirmationToDriver = async (driver, booking, vehicle, host) =
             .footer { background: #00FF66; text-align: center; color: #000000; padding: 20px; font-size: 0.9rem; }
           </style>
         </head>
-        <body>
-          <div class="container">
-            <div class="header" style="border: 3px solid #00FF66; border-bottom: none;">
-              <span style="display:inline-block;"><img src="https://app.rentufs.com/rentufs-logo-white.png" alt="RentUFS" height="36" style="height:36px;width:auto;display:block;border:0;"></span>
-              <h1 style="margin-top: 20px; color: #00FF66;">Booking Confirmed!</h1>
-              <p style="margin: 0; color: #ffffff; opacity: 0.85;">Your payment was successful</p>
+        <body style="margin:0;padding:0;background:#eceef1;font-family:Arial,Helvetica,sans-serif;">
+          <div style="max-width:600px;margin:0 auto;background:#ffffff;">
+            <div style="background:#0a0a0a;padding:30px 24px 26px;text-align:center;border-top:3px solid #00FF66;border-left:3px solid #00FF66;border-right:3px solid #00FF66;">
+              <img src="https://app.rentufs.com/rentufs-logo-white.png" alt="RentUFS" height="30" style="height:30px;width:auto;display:inline-block;border:0;margin-bottom:14px;">
+              <h1 style="margin:0 0 4px;color:#ffffff;font-size:24px;font-weight:900;">Booking <span style="color:#00FF66;">Confirmed</span></h1>
+              <p style="margin:0;color:#9ca3af;font-size:13px;">Payment received — you're all set 🚗</p>
             </div>
-
-            <div class="content">
-              <h2>Hi ${driver.firstName},</h2>
-              <p>Great news! Your booking has been confirmed and payment processed successfully!</p>
-
-              <div class="booking-card">
-                <div style="background: #f0fdf4; padding: 10px 15px; border-radius: 6px; margin-bottom: 15px; text-align: center;">
-                  <span style="color: #6b7280; font-size: 0.85rem;">Reservation ID</span><br>
-                  <span style="font-family: monospace; font-size: 1.25rem; font-weight: bold; color: #00CC52;">${booking.reservationId || booking._id}</span>
-                </div>
-                ${vehicleImageUrl ? `
-                <div style="text-align: center; margin-bottom: 15px;">
-                  <img src="${vehicleImageUrl}" alt="${vehicle.year} ${vehicle.make} ${vehicle.model}" style="max-width: 100%; height: auto; max-height: 200px; border-radius: 8px; object-fit: cover;" />
-                </div>
-                ` : ''}
-                <h3 style="margin-top: 0; color: #000000;">${vehicle.year} ${vehicle.make} ${vehicle.model}</h3>
-
-                <div class="detail-row">
-                  <span class="label">Pick-up Date</span>
-                  <span class="value">${startDate} at ${pickupTime}</span>
-                </div>
-                <div class="detail-row">
-                  <span class="label">Return Date</span>
-                  <span class="value">${endDate} at ${dropoffTime}</span>
-                </div>
-                <div class="detail-row">
-                  <span class="label">Duration</span>
-                  <span class="value">${booking.totalDays} day(s)</span>
-                </div>
-                <div class="detail-row">
-                  <span class="label">Pickup Location</span>
-                  <span class="value">
-                    ${vehicle.location?.address ? `${vehicle.location.address}<br>` : ''}${vehicle.location?.city || 'N/A'}, ${vehicle.location?.state || 'N/A'} ${vehicle.location?.zipCode || ''}
-                  </span>
-                </div>
-
-                <div class="total">Total Paid: $${booking.totalPrice.toFixed(2)}</div>
-              </div>
-
-              <div class="host-info">
-                <h4 style="margin-top: 0; color: #059669;">Host Information</h4>
-                <p style="margin: 5px 0;"><strong>Name:</strong> ${host.firstName} ${host.lastName}</p>
-                <p style="margin: 5px 0;"><strong>Email:</strong> ${host.email}</p>
-                ${host.phone ? `<p style="margin: 5px 0;"><strong>Phone:</strong> ${host.phone}</p>` : ''}
-              </div>
-
-              <div class="reminders">
-                <h4 style="margin-top: 0; color: #b45309;">Important Reminders</h4>
-                <ul style="margin: 0; padding-left: 20px;">
-                  <li>Bring a valid driver's license</li>
-                  <li>Arrive on time for pick-up</li>
-                  <li>Inspect the vehicle before driving</li>
-                  <li>Return or extend on time — late returns are charged automatically ($5/day plus one day of insurance)</li>
-                </ul>
-              </div>
-
-              <center>
-                <a href="${process.env.CLIENT_URL || 'http://localhost:3000'}/reservation/${booking._id}#agreement" class="button" style="background:#10b981;color:#ffffff;padding:12px 30px;text-decoration:none;border-radius:6px;display:inline-block;font-weight:bold;">
-                  View Rental Agreement &rarr;
-                </a>
-              </center>
+            <div style="padding:24px;border-left:1px solid #eee;border-right:1px solid #eee;">
+              <p style="margin:0 0 18px;font-size:14px;color:#374151;line-height:1.6;">Hi ${driver.firstName}, your trip is locked in. Here are the details:</p>
+              <table width="100%" cellpadding="0" cellspacing="0" style="margin-bottom:18px;"><tr>
+                <td style="width:62px;vertical-align:middle;">${vehicleImageUrl ? `<img src="${vehicleImageUrl}" alt="${vehicle.year} ${vehicle.make} ${vehicle.model}" width="62" height="46" style="width:62px;height:46px;border-radius:10px;object-fit:cover;display:block;border:1px solid #d1d5db;">` : `<div style="width:62px;height:46px;border-radius:10px;background:#cbd5e1;"></div>`}</td>
+                <td style="padding-left:12px;vertical-align:middle;font-size:18px;font-weight:800;color:#111;">${vehicle.year} ${vehicle.make} ${vehicle.model}</td>
+                <td style="vertical-align:middle;text-align:right;white-space:nowrap;"><span style="display:inline-block;background:#0a0a0a;color:#00FF66;font-weight:800;font-size:12px;letter-spacing:1px;padding:6px 12px;border-radius:8px;">${booking.reservationId || booking._id}</span></td>
+              </tr></table>
+              <table width="100%" cellpadding="0" cellspacing="0" style="margin-bottom:18px;">
+                <tr>
+                  <td width="50%" valign="top" style="padding:0 7px 14px 0;"><div style="background:#f6f8f7;border:1px solid #eef1f0;border-radius:12px;padding:12px 14px;"><div style="font-size:11px;color:#8a9299;font-weight:600;text-transform:uppercase;letter-spacing:.4px;margin-bottom:3px;">📅 Pick-up</div><div style="font-size:14px;font-weight:700;color:#111;">${startDate} · ${pickupTime}</div></div></td>
+                  <td width="50%" valign="top" style="padding:0 0 14px 7px;"><div style="background:#f6f8f7;border:1px solid #eef1f0;border-radius:12px;padding:12px 14px;"><div style="font-size:11px;color:#8a9299;font-weight:600;text-transform:uppercase;letter-spacing:.4px;margin-bottom:3px;">🏁 Return</div><div style="font-size:14px;font-weight:700;color:#111;">${endDate} · ${dropoffTime}</div></div></td>
+                </tr>
+                <tr>
+                  <td width="50%" valign="top" style="padding:0 7px 0 0;"><div style="background:#f6f8f7;border:1px solid #eef1f0;border-radius:12px;padding:12px 14px;"><div style="font-size:11px;color:#8a9299;font-weight:600;text-transform:uppercase;letter-spacing:.4px;margin-bottom:3px;">⏱ Duration</div><div style="font-size:14px;font-weight:700;color:#111;">${booking.totalDays} day(s)</div></div></td>
+                  <td width="50%" valign="top" style="padding:0 0 0 7px;"><div style="background:#f6f8f7;border:1px solid #eef1f0;border-radius:12px;padding:12px 14px;"><div style="font-size:11px;color:#8a9299;font-weight:600;text-transform:uppercase;letter-spacing:.4px;margin-bottom:3px;">📍 Pickup</div><div style="font-size:14px;font-weight:700;color:#111;">${vehicle.location?.city || 'N/A'}, ${vehicle.location?.state || ''}</div></div></td>
+                </tr>
+              </table>
+              <table width="100%" cellpadding="0" cellspacing="0" style="background:#ecfdf5;border:1px solid #a7f3d0;border-radius:14px;margin-bottom:20px;"><tr>
+                <td style="padding:16px 18px;color:#047857;font-size:13px;font-weight:600;">Total Paid</td>
+                <td style="padding:16px 18px;text-align:right;color:#059669;font-size:24px;font-weight:900;">$${booking.totalPrice.toFixed(2)}</td>
+              </tr></table>
+              <table width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #e5e7eb;border-radius:14px;margin-bottom:20px;"><tr>
+                <td width="42" style="padding:14px 0 14px 14px;vertical-align:middle;"><div style="width:42px;height:42px;border-radius:50%;background:#00FF66;color:#042f1f;font-weight:800;text-align:center;line-height:42px;font-size:16px;">${(host.firstName || 'H').charAt(0).toUpperCase()}</div></td>
+                <td style="padding:14px;vertical-align:middle;"><div style="font-size:10px;font-weight:800;color:#059669;text-transform:uppercase;letter-spacing:.7px;margin-bottom:2px;">Host Information</div><div style="font-weight:700;color:#111;font-size:14px;">${host.firstName} ${host.lastName}</div><div style="font-size:12px;color:#6b7280;"><a href="mailto:${host.email}" style="color:#6b7280;text-decoration:none;">${host.email}</a>${host.phone ? ` · <a href="tel:${host.phone}" style="color:#6b7280;text-decoration:none;">${host.phone}</a>` : ''}</div></td>
+              </tr></table>
+              <a href="${process.env.CLIENT_URL || 'http://localhost:3000'}/reservation/${booking._id}#agreement" style="display:block;background:#00FF66;color:#042f1f;text-align:center;padding:15px;border-radius:12px;font-weight:900;font-size:15px;text-decoration:none;margin-bottom:14px;">View Rental Agreement &rarr;</a>
+              <p style="font-size:12px;color:#9ca3af;line-height:1.6;text-align:center;margin:10px 0 0;">Questions or need a hand? Just reply, call or text <a href="tel:+13187368837" style="color:#6b7280;text-decoration:none;">318-RENT-UFS</a>, or email <a href="mailto:support@rentufs.com" style="color:#6b7280;text-decoration:none;">support@rentufs.com</a> — we've got you.</p>
             </div>
-
-            <div class="footer">
-              <p>© ${new Date().getFullYear()} RentUFS. All rights reserved.</p>
-              <p>Booking ID: ${booking._id}</p>
-              <p style="margin: 5px 0 0 0; font-size: 0.8rem;">597 West Side Ave PMB 194, Jersey City, NJ 07304</p>
-            </div>
+            <div style="background:#0a0a0a;text-align:center;color:#e5e7eb;padding:20px;font-size:11px;line-height:1.6;border-bottom:3px solid #00FF66;border-left:3px solid #00FF66;border-right:3px solid #00FF66;">© ${new Date().getFullYear()} RentUFS. All rights reserved.<br>597 West Side Ave PMB 194, Jersey City, NJ 07304</div>
           </div>
         </body>
         </html>
@@ -641,79 +602,41 @@ const sendBookingNotificationToHost = async (host, booking, vehicle, driver) => 
           </style>
         </head>
         <body>
-          <div class="container">
-            <div class="header" style="border: 3px solid #00FF66; border-bottom: none;">
-              <span style="display:inline-block;"><img src="https://app.rentufs.com/rentufs-logo-white.png" alt="RentUFS" height="36" style="height:36px;width:auto;display:block;border:0;"></span>
-              <h1 style="margin-top: 20px; color: #00FF66;">New Booking!</h1>
-              <p style="margin: 0; color: #ffffff; opacity: 0.85;">Payment has been processed</p>
+          <div style="max-width:600px;margin:0 auto;background:#ffffff;">
+            <div style="background:#0a0a0a;padding:30px 24px 26px;text-align:center;border-top:3px solid #00FF66;border-left:3px solid #00FF66;border-right:3px solid #00FF66;">
+              <img src="https://app.rentufs.com/rentufs-logo-white.png" alt="RentUFS" height="30" style="height:30px;width:auto;display:inline-block;border:0;margin-bottom:14px;">
+              <h1 style="margin:0 0 4px;color:#ffffff;font-size:24px;font-weight:900;">New <span style="color:#00FF66;">Booking</span></h1>
+              <p style="margin:0;color:#9ca3af;font-size:13px;">Your car's booked — nice work 🎉</p>
             </div>
-
-            <div class="content">
-              <h2>Hi ${host.firstName},</h2>
-              <p>Great news! You have a new confirmed booking for your vehicle!</p>
-
-              <div class="booking-card">
-                <div style="background: #f0fdf4; padding: 10px 15px; border-radius: 6px; margin-bottom: 15px; text-align: center;">
-                  <span style="color: #6b7280; font-size: 0.85rem;">Reservation ID</span><br>
-                  <span style="font-family: monospace; font-size: 1.25rem; font-weight: bold; color: #00CC52;">${booking.reservationId || booking._id}</span>
-                </div>
-                ${vehicleImageUrl ? `
-                <div style="text-align: center; margin-bottom: 15px;">
-                  <img src="${vehicleImageUrl}" alt="${vehicle.year} ${vehicle.make} ${vehicle.model}" style="max-width: 100%; height: auto; max-height: 200px; border-radius: 8px; object-fit: cover;" />
-                </div>
-                ` : ''}
-                <h3 style="margin-top: 0; color: #000000;">${vehicle.year} ${vehicle.make} ${vehicle.model}</h3>
-
-                <div class="detail-row">
-                  <span class="label">Pick-up Date</span>
-                  <span class="value">${startDate} at ${pickupTime}</span>
-                </div>
-                <div class="detail-row">
-                  <span class="label">Return Date</span>
-                  <span class="value">${endDate} at ${dropoffTime}</span>
-                </div>
-                <div class="detail-row">
-                  <span class="label">Duration</span>
-                  <span class="value">${booking.totalDays} day(s)</span>
-                </div>
-                <div class="detail-row">
-                  <span class="label">Pickup Location</span>
-                  <span class="value">
-                    ${vehicle.location?.address ? `${vehicle.location.address}<br>` : ''}${vehicle.location?.city || 'N/A'}, ${vehicle.location?.state || 'N/A'} ${vehicle.location?.zipCode || ''}
-                  </span>
-                </div>
-
-                <div class="earnings">Earnings: $${booking.totalPrice.toFixed(2)}</div>
-              </div>
-
-              <div class="driver-info">
-                <h4 style="margin-top: 0; color: #1d4ed8;">Driver Information</h4>
-                <p style="margin: 5px 0;"><strong>Name:</strong> ${driver.firstName} ${driver.lastName}</p>
-                <p style="margin: 5px 0;"><strong>Email:</strong> ${driver.email}</p>
-                ${driver.phone ? `<p style="margin: 5px 0;"><strong>Phone:</strong> ${driver.phone}</p>` : ''}
-              </div>
-
-              <div class="next-steps">
-                <h4 style="margin-top: 0; color: #059669;">Next Steps</h4>
-                <ul style="margin: 0; padding-left: 20px;">
-                  <li>Ensure your vehicle is clean and ready</li>
-                  <li>Confirm the pick-up location with the driver</li>
-                  <li>Have all necessary documents ready</li>
-                </ul>
-              </div>
-
-              <center>
-                <a href="${process.env.CLIENT_URL || 'http://localhost:3000'}/host/reservation/${booking._id}#agreement" class="button" style="background:#10b981;color:#ffffff;padding:12px 30px;text-decoration:none;border-radius:6px;display:inline-block;font-weight:bold;">
-                  View Rental Agreement &rarr;
-                </a>
-              </center>
+            <div style="padding:24px;border-left:1px solid #eee;border-right:1px solid #eee;">
+              <p style="margin:0 0 18px;font-size:14px;color:#374151;line-height:1.6;">Hi ${host.firstName}, you've got a new confirmed booking. Here are the details:</p>
+              <table width="100%" cellpadding="0" cellspacing="0" style="margin-bottom:18px;"><tr>
+                <td style="width:62px;vertical-align:middle;">${vehicleImageUrl ? `<img src="${vehicleImageUrl}" alt="${vehicle.year} ${vehicle.make} ${vehicle.model}" width="62" height="46" style="width:62px;height:46px;border-radius:10px;object-fit:cover;display:block;border:1px solid #d1d5db;">` : `<div style="width:62px;height:46px;border-radius:10px;background:#cbd5e1;"></div>`}</td>
+                <td style="padding-left:12px;vertical-align:middle;font-size:18px;font-weight:800;color:#111;">${vehicle.year} ${vehicle.make} ${vehicle.model}</td>
+                <td style="vertical-align:middle;text-align:right;white-space:nowrap;"><span style="display:inline-block;background:#0a0a0a;color:#00FF66;font-weight:800;font-size:12px;letter-spacing:1px;padding:6px 12px;border-radius:8px;">${booking.reservationId || booking._id}</span></td>
+              </tr></table>
+              <table width="100%" cellpadding="0" cellspacing="0" style="margin-bottom:18px;">
+                <tr>
+                  <td width="50%" valign="top" style="padding:0 7px 14px 0;"><div style="background:#f6f8f7;border:1px solid #eef1f0;border-radius:12px;padding:12px 14px;"><div style="font-size:11px;color:#8a9299;font-weight:600;text-transform:uppercase;letter-spacing:.4px;margin-bottom:3px;">📅 Pick-up</div><div style="font-size:14px;font-weight:700;color:#111;">${startDate} · ${pickupTime}</div></div></td>
+                  <td width="50%" valign="top" style="padding:0 0 14px 7px;"><div style="background:#f6f8f7;border:1px solid #eef1f0;border-radius:12px;padding:12px 14px;"><div style="font-size:11px;color:#8a9299;font-weight:600;text-transform:uppercase;letter-spacing:.4px;margin-bottom:3px;">🏁 Return</div><div style="font-size:14px;font-weight:700;color:#111;">${endDate} · ${dropoffTime}</div></div></td>
+                </tr>
+                <tr>
+                  <td width="50%" valign="top" style="padding:0 7px 0 0;"><div style="background:#f6f8f7;border:1px solid #eef1f0;border-radius:12px;padding:12px 14px;"><div style="font-size:11px;color:#8a9299;font-weight:600;text-transform:uppercase;letter-spacing:.4px;margin-bottom:3px;">⏱ Duration</div><div style="font-size:14px;font-weight:700;color:#111;">${booking.totalDays} day(s)</div></div></td>
+                  <td width="50%" valign="top" style="padding:0 0 0 7px;"><div style="background:#f6f8f7;border:1px solid #eef1f0;border-radius:12px;padding:12px 14px;"><div style="font-size:11px;color:#8a9299;font-weight:600;text-transform:uppercase;letter-spacing:.4px;margin-bottom:3px;">📍 Pickup</div><div style="font-size:14px;font-weight:700;color:#111;">${vehicle.location?.city || 'N/A'}, ${vehicle.location?.state || ''}</div></div></td>
+                </tr>
+              </table>
+              <table width="100%" cellpadding="0" cellspacing="0" style="background:#ecfdf5;border:1px solid #a7f3d0;border-radius:14px;margin-bottom:20px;"><tr>
+                <td style="padding:16px 18px;color:#047857;font-size:13px;font-weight:600;">Your Earnings</td>
+                <td style="padding:16px 18px;text-align:right;color:#059669;font-size:24px;font-weight:900;">$${(typeof booking.hostEarnings === 'number' ? booking.hostEarnings : booking.totalPrice).toFixed(2)}</td>
+              </tr></table>
+              <table width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #e5e7eb;border-radius:14px;margin-bottom:20px;"><tr>
+                <td width="42" style="padding:14px 0 14px 14px;vertical-align:middle;"><div style="width:42px;height:42px;border-radius:50%;background:#00FF66;color:#042f1f;font-weight:800;text-align:center;line-height:42px;font-size:16px;">${(driver.firstName || 'D').charAt(0).toUpperCase()}</div></td>
+                <td style="padding:14px;vertical-align:middle;"><div style="font-size:10px;font-weight:800;color:#059669;text-transform:uppercase;letter-spacing:.7px;margin-bottom:2px;">Driver Information</div><div style="font-weight:700;color:#111;font-size:14px;">${driver.firstName} ${driver.lastName}</div><div style="font-size:12px;color:#6b7280;"><a href="mailto:${driver.email}" style="color:#6b7280;text-decoration:none;">${driver.email}</a>${driver.phone ? ` · <a href="tel:${driver.phone}" style="color:#6b7280;text-decoration:none;">${driver.phone}</a>` : ''}</div></td>
+              </tr></table>
+              <a href="${process.env.CLIENT_URL || 'http://localhost:3000'}/host/reservation/${booking._id}#agreement" style="display:block;background:#00FF66;color:#042f1f;text-align:center;padding:15px;border-radius:12px;font-weight:900;font-size:15px;text-decoration:none;margin-bottom:14px;">View Rental Agreement &rarr;</a>
+              <p style="font-size:12px;color:#9ca3af;line-height:1.6;text-align:center;margin:10px 0 0;">Questions or need a hand? Just reply, call or text <a href="tel:+13187368837" style="color:#6b7280;text-decoration:none;">318-RENT-UFS</a>, or email <a href="mailto:support@rentufs.com" style="color:#6b7280;text-decoration:none;">support@rentufs.com</a> — we've got you.</p>
             </div>
-
-            <div class="footer">
-              <p>© ${new Date().getFullYear()} RentUFS. All rights reserved.</p>
-              <p>Booking ID: ${booking._id}</p>
-              <p style="margin: 5px 0 0 0; font-size: 0.8rem;">597 West Side Ave PMB 194, Jersey City, NJ 07304</p>
-            </div>
+            <div style="background:#0a0a0a;text-align:center;color:#e5e7eb;padding:20px;font-size:11px;line-height:1.6;border-bottom:3px solid #00FF66;border-left:3px solid #00FF66;border-right:3px solid #00FF66;">© ${new Date().getFullYear()} RentUFS. All rights reserved.<br>597 West Side Ave PMB 194, Jersey City, NJ 07304</div>
           </div>
         </body>
         </html>
@@ -731,7 +654,7 @@ Booking Details:
 - Return Date: ${endDate} at ${dropoffTime}
 - Duration: ${booking.totalDays} day(s)
 - Pickup Location: ${vehicle.location?.address ? `${vehicle.location.address}, ` : ''}${vehicle.location?.city || 'N/A'}, ${vehicle.location?.state || 'N/A'} ${vehicle.location?.zipCode || ''}
-- Earnings: $${booking.totalPrice.toFixed(2)}
+- Your Earnings: $${(typeof booking.hostEarnings === 'number' ? booking.hostEarnings : booking.totalPrice).toFixed(2)}
 
 Driver Information:
 - Name: ${driver.firstName} ${driver.lastName}
