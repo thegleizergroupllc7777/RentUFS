@@ -15,6 +15,7 @@ import ResetPassword from './pages/Auth/ResetPassword';
 import DashboardRedirect from './pages/DashboardRedirect';
 import Logout from './pages/Logout';
 import CampaignRedirect from './pages/CampaignRedirect';
+import AlexLanding from './pages/AlexLanding';
 
 // Driver pages
 import Marketplace from './pages/Driver/Marketplace';
@@ -84,6 +85,8 @@ function App() {
             <Route path="/register" element={<Register />} />
             {/* Campaign tracking-redirect (e.g. email button ?ref=hostemail → Host Guide) */}
             <Route path="/go" element={<CampaignRedirect />} />
+            {/* Dedicated influencer landing page (Alex Profits) — branded, additive */}
+            <Route path="/alex" element={<AlexLanding />} />
             <Route path="/forgot-password" element={<ForgotPassword />} />
             <Route path="/reset-password/:token" element={<ResetPassword />} />
 
