@@ -45,6 +45,20 @@ const ReservationDetail = () => {
   const [showAgreement, setShowAgreement] = useState(false);
   const [showChat, setShowChat] = useState(false);
   const [tooltipData, setTooltipData] = useState(null);
+
+  // Auto-open + scroll to the rental agreement when the page is opened with the
+  // #agreement anchor (used by the "View Rental Agreement" button in the booking
+  // confirmation email). Harmless otherwise — only runs when the hash is present.
+  useEffect(() => {
+    if (!booking || !booking.agreement?.signed) return;
+    if (typeof window !== 'undefined' && window.location.hash === '#agreement') {
+      setShowAgreement(true);
+      setTimeout(() => {
+        const el = document.getElementById('agreement');
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 300);
+    }
+  }, [booking]);
   const txnWrapperRef = useRef(null);
 
   useEffect(() => {
@@ -404,7 +418,7 @@ const ReservationDetail = () => {
 
               {/* Rental Agreement */}
               {booking.agreement?.signed && (
-                <div className="vehicle-section" style={{ marginTop: '1.5rem' }}>
+                <div id="agreement" className="vehicle-section" style={{ marginTop: '1.5rem' }}>
                   <button
                     onClick={() => setShowAgreement(!showAgreement)}
                     style={{
