@@ -87,6 +87,7 @@ function App() {
             <Route path="/go" element={<CampaignRedirect />} />
             {/* Dedicated influencer landing page (Alex Profits) — branded, additive */}
             <Route path="/alex" element={<AlexLanding />} />
+            <Route path="/alexprofits" element={<AlexLanding />} />
             <Route path="/forgot-password" element={<ForgotPassword />} />
             <Route path="/reset-password/:token" element={<ResetPassword />} />
 
