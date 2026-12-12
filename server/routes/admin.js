@@ -2583,7 +2583,7 @@ function hostVideoEmailHtml(firstName, unsubscribeUrl) {
             <br><br>
             <a href="${clientUrl}/host/add-vehicle" style="display:inline-block;background:#10b981;color:#ffffff;padding:13px 34px;text-decoration:none;border-radius:6px;font-weight:bold;font-size:15px;">List Your Car &rarr;</a>
           </p>
-          <p style="margin:0;">Questions or need a hand? Just reply, or call/text us at <a href="tel:+13187368837" style="color:#10b981;font-weight:bold;">318-RENT-UFS</a> — we've got you.</p>
+          <p style="margin:0;">Questions or need a hand? Just reply, call or text <a href="tel:+13187368837" style="color:#10b981;font-weight:bold;">318-RENT-UFS</a>, or email <a href="mailto:support@rentufs.com" style="color:#10b981;text-decoration:none;">support@rentufs.com</a> — we've got you.</p>
           <p style="margin:16px 0 0;">Let's get you rolling,<br>The RentUFS Team</p>
         </div>
         <div style="background:#00FF66;text-align:center;color:#000000;padding:20px;font-size:12px;line-height:1.6;">
