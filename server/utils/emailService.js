@@ -537,8 +537,8 @@ const sendBookingConfirmationToDriver = async (driver, booking, vehicle, host) =
               </div>
 
               <center>
-                <a href="${process.env.CLIENT_URL || 'http://localhost:3000'}/my-bookings" class="button" style="background:#10b981;color:#ffffff;padding:12px 30px;text-decoration:none;border-radius:6px;display:inline-block;font-weight:bold;">
-                  View My Bookings
+                <a href="${process.env.CLIENT_URL || 'http://localhost:3000'}/reservation/${booking._id}#agreement" class="button" style="background:#10b981;color:#ffffff;padding:12px 30px;text-decoration:none;border-radius:6px;display:inline-block;font-weight:bold;">
+                  View Rental Agreement &rarr;
                 </a>
               </center>
             </div>
@@ -579,6 +579,8 @@ Important Reminders:
 - Arrive on time for pick-up
 - Inspect the vehicle before driving
 - Return or extend on time — late returns are charged automatically ($5/day plus one day of insurance)
+
+View your rental agreement anytime: ${process.env.CLIENT_URL || 'http://localhost:3000'}/reservation/${booking._id}#agreement
 
 Thank you for choosing RentUFS!
 
@@ -701,8 +703,8 @@ const sendBookingNotificationToHost = async (host, booking, vehicle, driver) => 
               </div>
 
               <center>
-                <a href="${process.env.CLIENT_URL || 'http://localhost:3000'}/host/bookings" class="button" style="background:#10b981;color:#ffffff;padding:12px 30px;text-decoration:none;border-radius:6px;display:inline-block;font-weight:bold;">
-                  View Bookings
+                <a href="${process.env.CLIENT_URL || 'http://localhost:3000'}/host/reservation/${booking._id}#agreement" class="button" style="background:#10b981;color:#ffffff;padding:12px 30px;text-decoration:none;border-radius:6px;display:inline-block;font-weight:bold;">
+                  View Rental Agreement &rarr;
                 </a>
               </center>
             </div>
@@ -739,6 +741,8 @@ Next Steps:
 - Ensure your vehicle is clean and ready
 - Confirm the pick-up location with the driver
 - Have all necessary documents ready
+
+View the rental agreement anytime: ${process.env.CLIENT_URL || 'http://localhost:3000'}/host/reservation/${booking._id}#agreement
 
 Congratulations on your booking!
 
