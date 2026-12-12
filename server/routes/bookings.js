@@ -10,6 +10,7 @@ const { sendExtensionReminderSMS, sendBookingConfirmedSMS, sendBookingActiveSMS,
 const { startRentalCoverage, stopRentalCoverage, fetchCoverageCardUrl } = require('../utils/teqmobility');
 const coverageService = require('../utils/coverageService');
 const { isHostInsuranceReady } = require('../utils/hostReadiness');
+const { captureRenterSnapshot } = require('../utils/renterSnapshot');
 const { captureCardImage, captureCardToCloudinary, uploadCardBufferToCloudinary } = require('../utils/screenshotCard');
 const { isConfigured: tollspotConfigured, monitorCharges } = require('../utils/tollspot');
 const { getOutstandingTolls, chargeDriverForTolls, transferTollsToHost, recordTollSettlement } = require('../utils/tollSettlement');
@@ -1523,6 +1524,8 @@ router.post('/:id/return-inspection', auth, async (req, res) => {
       notes: notes || ''
     };
     booking.status = 'completed';
+    // Record-keeping: freeze the renter's identity at close (best-effort, non-blocking).
+    await captureRenterSnapshot(booking, 'close', { onlyIfAbsent: true });
     // Stamp who closed it: the driver, via the photo return-inspection.
     booking.completionInfo = {
       by: req.user._id,
@@ -1908,6 +1911,8 @@ router.post('/:id/host-cancel', auth, async (req, res) => {
 
     // Update booking status
     booking.status = 'cancelled';
+    // Record-keeping: freeze the renter's identity at close (best-effort, non-blocking).
+    await captureRenterSnapshot(booking, 'close', { onlyIfAbsent: true });
     if (booking.paymentStatus === 'paid') {
       booking.paymentStatus = 'refunded';
     }
@@ -2088,6 +2093,10 @@ router.patch('/:id/status', auth, async (req, res) => {
     }
 
     booking.status = status;
+    // Record-keeping: freeze the renter's identity when this change closes the booking.
+    if (status === 'completed' || status === 'cancelled') {
+      await captureRenterSnapshot(booking, 'close', { onlyIfAbsent: true });
+    }
 
     // Stamp who closed it when this status change completes the booking. The
     // actor is whoever is signed in — host (host portal) or driver (their app).
